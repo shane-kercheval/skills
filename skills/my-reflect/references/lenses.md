@@ -9,6 +9,7 @@ Your strength is judgment: naming the durable principle behind a specific incide
 Look for:
 
 - mistakes made, and corrections the user gave;
+- an instruction in a loaded skill or rules file that led to a mistake, or that the session showed to be wrong (propose changing or removing that instruction, not adding a rule beside it);
 - the user's preferences and ways of working;
 - knowledge gained about the codebase: architecture, gotchas, patterns;
 - decisions and the reasons for them;
