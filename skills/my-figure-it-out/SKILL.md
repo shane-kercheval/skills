@@ -55,15 +55,15 @@ Don't start the next unit until the current one passes (see "Small verifiable st
 
 Before calling a task done, check the real result directly. Not a proxy, not a self-report, not "it compiles". Indirect checks (a file's modification time, a cached value, a subagent's summary, "the tests I wrote pass") feel cheaper than looking at the real thing, but acting on a wrong inference costs far more.
 
-- Run the feature the way a user would, and look at what it actually does. Check the side effects too (files written, rows inserted, messages sent).
+- When the change has behavior someone can run, run it the way a user would, and look at what it actually does. When the code has side effects (files written, rows inserted, messages sent), check those too.
 - Don't trust a dry-run or test mode by its name. Observe what it actually skips.
-- Read the actual value, not a cached or derived copy. Review the actual diff or output of delegated work, not its summary.
+- Read the actual value, not a cached or derived copy, which can be stale. When work was delegated, review its actual diff or output, not its summary.
 - When a check fails unexpectedly, suspect the check before the system. When it passes too easily, suspect it too.
 - A new check counts only after you've seen it fail on a known-bad input.
 
 ### Small verifiable steps
 
-Break work into small steps that each end in a state you can check, and don't start the next step until the current one passes. A break caught at the step that caused it is cheap to find. A break found after a batch of changes is buried under more work.
+When work takes more than one change, break it into small steps that each end in a state you can check, and don't start the next step until the current one passes. A break caught at the step that caused it is cheap to find. A break found after a batch of changes is buried under more work.
 
 - Put foundations first: anything that helps every later step (test setup, shared types, a baseline measurement) goes before the features that depend on it.
 - In a sweep of similar edits, check each change before making the next.
@@ -71,10 +71,10 @@ Break work into small steps that each end in a state you can check, and don't st
 
 ### Script the work
 
-When work is repetitive or needs to be checkable, build the tool that does it or proves it (a script, codemod, generator, or rerunnable check) instead of doing it by hand. A script does the work the same way every time, costs nothing to rerun, and turns "trust me" into "run this".
+When work is repetitive or needs to be checkable, build the tool that does it or proves it (a script, codemod, generator, or rerunnable check) instead of doing it by hand. A script does the work the same way every time and costs nothing to rerun, and a reviewer can read the script and rerun it to check the result.
 
 - Do the first unit by hand to learn the recipe, then script it. Check the script by rerunning it on that unit and comparing the result.
-- Make the script safe to rerun. Build the smallest script that does the job, never a framework.
+- Make the script safe to rerun. Build the smallest script that does the job, not a framework: the script only has to do this one job.
 - A deterministic script beats parallel agents applying the same edit by hand.
 - Skip it when the change is a few obvious edits you can check at a glance.
 
@@ -84,7 +84,7 @@ Each subagent starts with nothing but its brief and returns only its report. A s
 
 - Make each brief stand alone: the goal, the scope, the worker's exact slice, how to verify its work, and what to report. Give every file it should read as an absolute path.
 - Read-only by default. Give write access only to workers whose job is to change something, each with its own output location.
-- Ask for a verdict with evidence: `PASS`, `ISSUES`, or `BLOCKED`. A worker that finds problems lists every one it can prove.
+- When a worker's job is to check something, ask for a verdict with evidence: `PASS`, `ISSUES`, or `BLOCKED`. A worker that finds problems lists every one it can prove.
 - A missing or incomplete result is a gap, never a pass. Rerun that worker once with the gap named; if it's still missing, report the gap.
-- Check the real output, not the summary, before relying on it. Merge results into one report: one line per issue with its evidence, and explicit gaps.
-- Before fanning out, ask whether a script could do the job in one pass.
+- Check the real output, not the summary, before relying on it. When more than one worker reports, merge the results into one report: one line per issue with its evidence, and explicit gaps.
+- Before spawning several subagents, ask whether a script could do the job in one pass.
