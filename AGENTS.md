@@ -15,6 +15,7 @@ This file is for agents working on this repo. It is not one of the global files.
 - Create and edit skills in `skills/`, never in `~/.claude/skills/` or `~/.agents/skills/`. A skill created there is not in this repo, so other machines don't get it.
 - Edit global instructions in `global/`, never in `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`. `make sync` replaces those files, so an edit there survives only in a backup.
 - Never edit `~/.claude/skills/synced/`. Claude Code downloads it from the user's claude.ai account and overwrites it.
+- When you change a sentence in a file under `skills/`, search `skills/` for the old sentence. If another file has it word for word, make the same change there, or tell the user why that file keeps the old wording.
 - After adding, renaming, or editing a skill or anything in `global/`, run `make validate`, fix every ERROR, and fix warnings unless there is a stated reason. Then run `make sync`.
 - When you add or rename a skill, update the Skills table in `README.md`: mode, when the user would use it, and a realistic example of what they'd type. If it combines with other skills or the user's prompts in a sequence, add or update a flow under Workflows. `make validate` warns when a skill is missing from the table.
 - The README describes what's here and how to use it. Keep out meta commentary: why a section exists, what a skill replaced, where an idea came from, and when something was tested. That history goes in the `sources/` ledgers.
