@@ -1,6 +1,9 @@
 ---
 name: my-review-code
 description: Reviews a code change in one pass for design flaws, architectural problems, code smells, and bugs, confirming each finding against the code before reporting it. Reviews uncommitted changes by default, then the branch. Use when the user invokes /my-review-code or $my-review-code.
+metadata:
+  short-description: "One review pass over a code change for design flaws, code smells, and bugs, each finding confirmed against the code. Reviews uncommitted changes by default, else the branch."
+  example: "/my-review-code"
 disable-model-invocation: true
 ---
 

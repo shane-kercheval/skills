@@ -1,6 +1,9 @@
 ---
 name: my-figure-it-out
 description: Runs a medium-sized task that has no written implementation plan, such as a migration across many call sites or a multi-part change, by framing a checkable definition of done, capturing a baseline, and working in small verified units, then reporting results with evidence. Use when the user invokes /my-figure-it-out or $my-figure-it-out.
+metadata:
+  short-description: "A task too big to just do and too small for a written plan, such as a migration across many call sites. Works in small verified units and reports with evidence."
+  example: "/my-figure-it-out move every caller to AsyncStore"
 disable-model-invocation: true
 ---
 

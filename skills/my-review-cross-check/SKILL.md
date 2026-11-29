@@ -1,6 +1,9 @@
 ---
 name: my-review-cross-check
 description: Checks another reviewer's findings on a change you already reviewed, confirming or refuting each one against the code, giving your own severity, and saying whether your own findings still stand. Use when the user invokes /my-review-cross-check or $my-review-cross-check.
+metadata:
+  short-description: "Checking another reviewer's findings on a change this agent also reviewed. Confirms or refutes each one against the code."
+  example: "/my-review-cross-check"
 disable-model-invocation: true
 ---
 

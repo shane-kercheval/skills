@@ -1,6 +1,9 @@
 ---
 name: my-project-plan-review
 description: Reviews a project plan (any multi-step project, with or without code) before work starts, checking its goal, milestone order, evidence of done, and the tool assumptions it relies on, and answering its questions for reviewers. Doesn't edit anything. Use when the user invokes /my-project-plan-review or $my-project-plan-review.
+metadata:
+  short-description: "Reviewing a project plan before work starts: its goal, milestone order, evidence of done, and the tool assumptions it relies on. Read-only."
+  example: "/my-project-plan-review plans/evals.md"
 disable-model-invocation: true
 ---
 

@@ -1,6 +1,9 @@
 ---
 name: my-review-followup
 description: Drafts a prompt the user can hand to another agent for a follow-up review of a plan or code, listing what to read, what's already decided and why, what changed since the last review, and where to focus. Use when the user invokes /my-review-followup or $my-review-followup.
+metadata:
+  short-description: "Handing a plan or change to another agent for a follow-up review. Drafts the brief: what to read, what is decided, what changed, and where to focus."
+  example: "/my-review-followup"
 disable-model-invocation: true
 ---
 

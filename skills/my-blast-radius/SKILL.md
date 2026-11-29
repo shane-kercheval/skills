@@ -4,6 +4,8 @@ description: Finds what a code change could break outside its own diff, and prov
 license: MIT. Adapted from pstack by Lauren Tan. See sources/pstack-LICENSE.txt in the skills repo
 metadata:
   source: "cursor/plugins pstack/skills/my-blast-radius @ 12d587d"
+  short-description: "A change looks small but isn't trusted. Finds what it could break outside its own diff, and proves the facts its safety depends on by running code."
+  example: "What could commit 04168bc break?"
 ---
 
 # Blast radius

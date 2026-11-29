@@ -4,6 +4,8 @@ description: Writes a failing test before changing production code, confirms it 
 license: MIT. Adapted from pstack by Lauren Tan. See sources/pstack-LICENSE.txt in the skills repo
 metadata:
   source: "cursor/plugins pstack/skills/tdd @ 12d587d"
+  short-description: "Fixing a bug that has a cheap test path, or any change where a failing test should come first."
+  example: "Bug: `slugify('Hello, World!')` returns `hello,-world!`. Fix it."
 ---
 
 # Test first

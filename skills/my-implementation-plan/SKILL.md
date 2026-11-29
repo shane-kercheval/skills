@@ -1,6 +1,9 @@
 ---
 name: my-implementation-plan
 description: Writes a milestone-by-milestone implementation plan, based on the current discussion, for an AI coding agent that wasn't part of it, and saves it to a file. Use when the user invokes /my-implementation-plan or $my-implementation-plan, after the approach has been agreed in conversation.
+metadata:
+  short-description: "Writing a milestone-by-milestone plan for a coding agent that was not in the conversation, after the approach is agreed."
+  example: "/my-implementation-plan plans/2026-11-03-done-column.md"
 disable-model-invocation: true
 ---
 

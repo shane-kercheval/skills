@@ -1,6 +1,9 @@
 ---
 name: my-implementation-plan-review
 description: Reviews an implementation plan for an AI coding agent before any code is written, checking its claims against the actual code and reporting findings by severity. Doesn't edit anything. Use when the user invokes /my-implementation-plan-review or $my-implementation-plan-review.
+metadata:
+  short-description: "Reviewing an implementation plan against the code before anything is built. Read-only."
+  example: "/my-implementation-plan-review plans/2026-11-03-done-column.md"
 disable-model-invocation: true
 ---
 

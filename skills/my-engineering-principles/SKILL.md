@@ -4,6 +4,8 @@ description: Index of short engineering principles for design, simplicity, verif
 license: MIT. Adapted from pstack by Lauren Tan. See sources/pstack-LICENSE.txt in the skills repo
 metadata:
   source: "cursor/plugins pstack/skills/principle-* @ 12d587d"
+  short-description: "Loading the index of engineering principles. Other skills link to individual principles, so this is rarely needed."
+  example: "/my-engineering-principles"
 disable-model-invocation: true
 ---
 

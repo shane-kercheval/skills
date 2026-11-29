@@ -1,6 +1,9 @@
 ---
 name: my-review-ai-feedback
 description: Evaluates reviews written by AI agents of a code change or a plan, confirming or refuting each finding against the code or plan, and sorts the findings into an analysis that says which decisions are the engineer's and which the agent's. Use when the user invokes /my-review-ai-feedback or $my-review-ai-feedback.
+metadata:
+  short-description: "Deciding what to do about reviews written by AI agents. Checks each finding against the code or plan, and says whose decision each one is."
+  example: "/my-review-ai-feedback reviews.md"
 disable-model-invocation: true
 ---
 

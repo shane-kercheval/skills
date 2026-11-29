@@ -4,6 +4,8 @@ description: Designs the shape of new code before implementing it. Proposes two 
 license: MIT. Adapted from pstack by Lauren Tan. See sources/pstack-LICENSE.txt in the skills repo
 metadata:
   source: "cursor/plugins pstack/skills/architect @ 12d587d"
+  short-description: "The design of new code is still open: a module, API, or data model with several workable shapes. Proposes two or three designs as real types and signatures, recommends one, and stops."
+  example: "/my-architect a cache for the pricing API"
 disable-model-invocation: true
 ---
 

@@ -1,6 +1,9 @@
 ---
 name: my-project-plan
 description: Writes a milestone-by-milestone plan for any multi-step project, with or without code, detailed enough for other agents to review and for each milestone to be planned in depth later, and saves it to a file. Use when the user invokes /my-project-plan or $my-project-plan.
+metadata:
+  short-description: "Writing a plan for a multi-step project that is not all code: tools, documents, people."
+  example: "/my-project-plan plans/evals.md"
 disable-model-invocation: true
 ---
 

@@ -1,6 +1,9 @@
 ---
 name: my-review-pre-pr
 description: Reviews a whole branch before a pull request, looking only at what emerges from the change as a whole (consistency across files, integration between new pieces, leftovers, drifted names and docs, completeness against the plan), after per-change review is done. Use when the user invokes /my-review-pre-pr or $my-review-pre-pr.
+metadata:
+  short-description: "The last review before a pull request: what only the whole branch shows, such as leftovers, drifted names, and gaps against the plan."
+  example: "/my-review-pre-pr plans/2026-11-03-done-column.md"
 disable-model-invocation: true
 ---
 

@@ -4,6 +4,8 @@ description: Edits or reviews text against the writing rules in the global instr
 license: MIT. Adapted from pstack by Lauren Tan. See sources/pstack-LICENSE.txt in the skills repo
 metadata:
   source: "cursor/plugins pstack/skills/unslop @ 12d587d"
+  short-description: "Cleaning up or reviewing existing text against the writing rules, or redoing the agent's last reply when it broke them."
+  example: "Clean up this paragraph: ..."
 ---
 
 # Unslop

@@ -4,6 +4,8 @@ description: Explains how code works by tracing it, from a single function up to
 license: MIT. Adapted from pstack by Lauren Tan. See sources/pstack-LICENSE.txt in the skills repo
 metadata:
   source: "cursor/plugins pstack/skills/how @ 12d587d"
+  short-description: "Understanding how code works before changing it, or deciding where new code should live."
+  example: "How does `make sync` decide whether to overwrite `CLAUDE.md`?"
 ---
 
 # How

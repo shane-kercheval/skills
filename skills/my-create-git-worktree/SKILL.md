@@ -1,6 +1,9 @@
 ---
 name: my-create-git-worktree
 description: Creates a git worktree for a new branch in a folder next to the repo, starting from the latest remote state of a base branch (main by default), with no upstream until the first push. Use when the user invokes /my-create-git-worktree or $my-create-git-worktree.
+metadata:
+  short-description: "Starting a branch in its own folder next to the repo, from the remote's latest base."
+  example: "/my-create-git-worktree ui-updates"
 disable-model-invocation: true
 ---
 

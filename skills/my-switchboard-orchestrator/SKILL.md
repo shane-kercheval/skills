@@ -1,6 +1,9 @@
 ---
 name: my-switchboard-orchestrator
 description: Directs Switchboard's coding agents over MCP on the user's behalf. Decides, questions, briefs, runs review rounds, and reports, without writing code. Use when the user invokes /my-switchboard-orchestrator or $my-switchboard-orchestrator, with the words plan, analysis, or data science after it when they apply.
+metadata:
+  short-description: "Directing Switchboard's coding agents from one session: briefs, review rounds, and reports, without writing code. Takes `plan`, `analysis`, or `data science` after its name."
+  example: "/my-switchboard-orchestrator plan"
 disable-model-invocation: true
 ---
 

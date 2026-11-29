@@ -4,6 +4,8 @@ description: Writes documents a reader will see cold, without the conversation b
 license: MIT. Sentence and document-type rules adapted from pstack by Lauren Tan. See sources/pstack-LICENSE.txt in the skills repo
 metadata:
   source: "cursor/plugins pstack/skills/my-technical-writing @ 12d587d, merged with the user's agent-to-human-explanation rules"
+  short-description: "Writing a document a reader sees cold: a README, docs, a design doc, a plan, a ticket, or a commit message."
+  example: "Write a README section on how to run the tests."
 ---
 
 # Technical writing

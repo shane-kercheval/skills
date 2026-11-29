@@ -4,6 +4,8 @@ description: Adversarial code review of a diff, branch, or pull request. Paralle
 license: MIT. Adapted from pstack by Lauren Tan. See sources/pstack-LICENSE.txt in the skills repo
 metadata:
   source: "cursor/plugins pstack/skills/interrogate @ 12d587d"
+  short-description: "Reviewing a PR or a large or risky change. Three reviewers each look for a different kind of problem, and the findings are filtered before they are reported."
+  example: "/my-review-adversarial review PR 123"
 disable-model-invocation: true
 ---
 

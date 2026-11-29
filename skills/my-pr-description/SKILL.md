@@ -1,6 +1,9 @@
 ---
 name: my-pr-description
 description: Writes or revises a pull request title and description that a reader with no context understands on the first read, covering what the PR does and why, the decisions that shaped it, what to look at, and how it was tested. Use when the user asks for a PR description, a PR title, or a PR body, or when a pull request is about to be opened.
+metadata:
+  short-description: "Writing a PR title and description: why the change exists, what it does, and how it was tested."
+  example: "Write a PR description for this branch."
 ---
 
 # PR description

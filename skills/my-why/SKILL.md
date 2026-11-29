@@ -4,6 +4,8 @@ description: Finds out why code is the way it is from the historical record (git
 license: MIT. Adapted from pstack by Lauren Tan. See sources/pstack-LICENSE.txt in the skills repo
 metadata:
   source: "cursor/plugins pstack/skills/why @ 12d587d"
+  short-description: "Finding the reason code is the way it is, from git history, PRs, tickets, and docs. Not for debugging a failure."
+  example: "/my-why is the retry limit 3 in the upload client?"
 disable-model-invocation: true
 ---
 

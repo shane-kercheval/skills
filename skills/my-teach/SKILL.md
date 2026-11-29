@@ -1,6 +1,9 @@
 ---
 name: my-teach
 description: Teaches a change, subsystem, or concept so the user actually understands it, rather than summarizing it. Gathers facts with the user's how and why skills, starts from a plain definition, gives the smallest complete answer first, and builds diagrams up one piece at a time, going deeper as the user asks. Use when the user invokes /my-teach or $my-teach.
+metadata:
+  short-description: "Understanding a change, subsystem, or concept, not just getting a summary of it. Builds the explanation and its diagrams up one piece at a time."
+  example: "/my-teach the retry worker"
 disable-model-invocation: true
 ---
 

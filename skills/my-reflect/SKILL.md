@@ -4,6 +4,8 @@ description: Reviews the current session for durable lessons (mistakes and corre
 license: MIT. Adapted from pstack by Lauren Tan. See sources/pstack-LICENSE.txt in the skills repo
 metadata:
   source: "cursor/plugins pstack/skills/reflect @ 12d587d"
+  short-description: "A session went wrong or taught something worth keeping. Proposes edits to a skill, the global rules, or the project's `AGENTS.md`, and applies the approved ones."
+  example: "/my-reflect"
 disable-model-invocation: true
 ---
 
@@ -58,7 +60,7 @@ Where a lesson goes:
 - **`<repo>/global/rules.md`:** only rules that apply to every session in every project. Keep it short.
 - **Communication style:** `<repo>/global/style.md`.
 - **The current project's `AGENTS.md`** (or `CLAUDE.md`, if that's what the project uses): lessons specific to that codebase.
-- **A new skill:** only when the pattern recurs and no existing skill is a real home. Follow the repo's `AGENTS.md` authoring rules, including its README row.
+- **A new skill:** only when the pattern recurs and no existing skill is a real home. Follow the repo's `AGENTS.md` authoring rules, including the two `metadata` fields that its README row is generated from.
 
 After editing the skills repo, run `make validate` there and fix what it reports. Run `make sync` if anything in `global/` changed or a skill was added. Commit, following the global rules.
 

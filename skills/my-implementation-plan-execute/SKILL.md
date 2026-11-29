@@ -1,6 +1,9 @@
 ---
 name: my-implementation-plan-execute
 description: Carries out an implementation plan one milestone at a time, after listing its open questions and waiting for the user's answers, stopping for the user's review after each milestone and committing only what they approve. Use when the user invokes /my-implementation-plan-execute or $my-implementation-plan-execute.
+metadata:
+  short-description: "Building a plan one milestone at a time, with open questions raised first and a stop for review after each milestone."
+  example: "/my-implementation-plan-execute plans/2026-11-03-done-column.md"
 disable-model-invocation: true
 ---
 
