@@ -64,6 +64,9 @@ What the user doesn't want:
 - One author's personal style presented as a rule.
 - Skills that only work with a big company's tool stack (Slack bots, Datadog, Sentry, analytics warehouses) or a specific vendor's platform.
 - Heavy multi-agent orchestration where one careful agent would do.
+- A skill that makes the agent do a task as numbered steps in one order, when the task doesn't always go in that order. For example, the upstream skill `diagnosing-bugs` says to reproduce a bug before anything else, and sometimes an agent has to read the code before it can reproduce the bug. Don't recommend porting a skill like that. Recommend adding its useful ideas to an existing skill, each as a sentence that says when to do it, such as "When the cause isn't clear, shrink the reproduction." Numbered steps are fine when the task always goes in that order, as in `my-tdd`.
+- A skill or an edit with no case behind it. With each recommendation, name the file or session of the user's that shows the problem it would prevent. If you find none, say so and recommend skipping it.
+- A skill for a situation the user's skills already handle. Before writing that nothing here does what an upstream skill does, read the local skills that could, including `my-switchboard-orchestrator` and the plan skills, and quote what they say. Overlapping text alone doesn't decide it: compare the situation and the result, as under "Porting a skill".
 
 Not decided yet:
 
