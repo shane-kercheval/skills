@@ -344,3 +344,51 @@ def test_included_extra_rules_survive_the_next_sync_without_a_backup(tmp_path: P
     assert differences == []
     assert "Never touch production" in paths.claude_md.read_text()
     assert list(paths.claude_md.parent.glob("CLAUDE.md.bak-*")) == []
+
+
+def test_a_section_ends_only_the_file_it_is_for(tmp_path: Path, paths: GlobalPaths) -> None:
+    sections = {paths.claude_md: "## Skills\n\n- `alpha`: Reviewing a diff.\n"}
+
+    files, errors = gf.build_files(make_global(tmp_path, style=STYLE), paths, sections=sections)
+
+    assert errors == []
+    claude, codex = files
+    assert claude.body == f"{RULES}\n\n{STYLE}\n\n## Skills\n\n- `alpha`: Reviewing a diff."
+    assert claude.source == "global/rules.md, global/style.md and the installed skills"
+    assert codex.body == f"{RULES}\n\n{STYLE}"
+    assert codex.source == "global/rules.md and global/style.md"
+
+
+def test_an_empty_section_changes_nothing(tmp_path: Path, paths: GlobalPaths) -> None:
+    global_dir = make_global(tmp_path)
+
+    with_empty, _ = gf.build_files(global_dir, paths, sections={paths.claude_md: ""})
+    without, _ = gf.build_files(global_dir, paths)
+
+    assert with_empty == without
+
+
+def test_a_changed_section_updates_the_file_without_a_backup(tmp_path: Path, paths: GlobalPaths) -> None:
+    global_dir = make_global(tmp_path)
+    gf.sync_global(global_dir, paths, dry_run=False, sections={paths.claude_md: "- `alpha`: One."})
+
+    lines, differences = gf.sync_global(
+        global_dir,
+        paths,
+        dry_run=False,
+        sections={paths.claude_md: "- `alpha`: One.\n- `beta`: Two."},
+    )
+
+    assert differences == []
+    assert lines == [f"{paths.claude_md}: updated"]
+    assert paths.claude_md.read_text().endswith("\n\n- `alpha`: One.\n- `beta`: Two.\n")
+
+
+def test_check_global_reads_a_file_with_its_section_as_up_to_date(tmp_path: Path, paths: GlobalPaths) -> None:
+    global_dir = make_global(tmp_path)
+    sections = {paths.claude_md: "- `alpha`: One."}
+    gf.sync_global(global_dir, paths, dry_run=False, sections=sections)
+
+    lines = gf.check_global(global_dir, paths, sections=sections)
+
+    assert all("up to date" in line for line in lines)

@@ -357,7 +357,10 @@ def test_validate_treats_skill_without_flags_as_automatic_in_both_tools(source: 
 
 
 def test_validate_accepts_invoke_only_skill_configured_for_both_tools(source: Path) -> None:
-    frontmatter = f"name: alpha\ndescription: {VALID_DESCRIPTION}\ndisable-model-invocation: true\n"
+    frontmatter = (
+        f"name: alpha\ndescription: {VALID_DESCRIPTION}\n"
+        "metadata:\n  short-description: Reviewing a diff.\ndisable-model-invocation: true\n"
+    )
     skill_dir = write_skill(source, "alpha", frontmatter=frontmatter)
     write_codex_policy(skill_dir, "policy:\n  allow_implicit_invocation: false\n")
 
@@ -456,43 +459,254 @@ def test_create_manual_skill_is_invoke_only_in_both_tools(source: Path) -> None:
     assert not any("invocation differs" in warning for warning in result.warnings)
 
 
-README = """# repo
-
-## Skills
-
-| Skill | Mode |
-|---|---|
-| `alpha` | Automatic |
-
-## Workflows
-
-Mentions `beta` here, outside the Skills section.
-"""
+MANUAL = "disable-model-invocation: true\n"
+CODEX_MANUAL = "policy:\n  allow_implicit_invocation: false\n"
 
 
-def test_readme_missing_skills_reports_skills_absent_from_skills_section(tmp_path: Path) -> None:
+def write_described_skill(
+    source: Path,
+    name: str,
+    short: str | None = None,
+    example: str | None = None,
+    manual: bool = False,
+) -> Skill:
+    """Create a skill with the given metadata, invoke-only in both tools when `manual`."""
+    frontmatter = f"name: {name}\ndescription: {VALID_DESCRIPTION}\n"
+    if short is not None or example is not None:
+        frontmatter += "metadata:\n"
+        frontmatter += f"  short-description: {short}\n" if short is not None else ""
+        frontmatter += f"  example: {example}\n" if example is not None else ""
+    skill_dir = write_skill(source, name, frontmatter=frontmatter + (MANUAL if manual else ""))
+    if manual:
+        write_codex_policy(skill_dir, CODEX_MANUAL)
+    return Skill(name, skill_dir)
+
+
+def test_validate_warns_when_a_run_by_name_skill_has_no_short_description(source: Path) -> None:
+    skill = write_described_skill(source, "alpha", manual=True)
+
+    result = cli.validate_skill(skill)
+
+    assert any("`metadata.short-description` is missing" in warning for warning in result.warnings)
+
+
+def test_validate_requires_both_readme_fields_only_when_asked(source: Path) -> None:
+    skill = write_described_skill(source, "alpha")
+
+    assert cli.validate_skill(skill).warnings == []
+    warnings = cli.validate_skill(skill, readme_fields=True).warnings
+
+    assert any("`metadata.short-description` is missing" in warning for warning in warnings)
+    assert any("`metadata.example` is missing" in warning for warning in warnings)
+
+
+@pytest.mark.parametrize(
+    ("metadata", "expected_error"),
+    [
+        ("metadata: just text\n", "`metadata` must be a map"),
+        ("metadata:\n  version: 2\n", "`metadata` must be a map"),
+        ("metadata:\n  short-description: TODO write this\n", "`metadata.short-description` still contains TODO"),
+        ("metadata:\n  example: TODO write this\n", "`metadata.example` still contains TODO"),
+    ],
+)
+def test_validate_reports_bad_metadata(source: Path, metadata: str, expected_error: str) -> None:
+    frontmatter = f"name: alpha\ndescription: {VALID_DESCRIPTION}\n{metadata}"
+    skill = Skill("alpha", write_skill(source, "alpha", frontmatter=frontmatter))
+
+    result = cli.validate_skill(skill)
+
+    assert any(expected_error in error for error in result.errors)
+
+
+def test_validate_warns_on_long_short_description(source: Path) -> None:
+    skill = write_described_skill(source, "alpha", short="x" * 201)
+
+    result = cli.validate_skill(skill)
+
+    assert any("Keep it under 200" in warning for warning in result.warnings)
+
+
+def test_create_skill_template_asks_for_both_metadata_fields(source: Path) -> None:
+    skill_dir = cli.create_skill("my-skill", source)
+
+    errors = cli.validate_skill(Skill("my-skill", skill_dir)).errors
+
+    assert "`metadata.short-description` still contains TODO" in errors
+    assert "`metadata.example` still contains TODO" in errors
+
+
+def test_skill_summary_uses_the_short_description(source: Path) -> None:
+    skill = write_described_skill(source, "alpha", short="Reviewing a diff.")
+    frontmatter, _, _ = cli.read_frontmatter(skill.path / "SKILL.md")
+    assert frontmatter is not None
+
+    assert cli.skill_summary(frontmatter) == "Reviewing a diff."
+
+
+@pytest.mark.parametrize("short", [None, "TODO write this"])
+def test_skill_summary_falls_back_to_the_first_sentence_of_the_description(
+    source: Path,
+    short: str | None,
+) -> None:
+    skill = write_described_skill(source, "alpha", short=short, example="/alpha")
+    frontmatter, _, _ = cli.read_frontmatter(skill.path / "SKILL.md")
+    assert frontmatter is not None
+
+    assert cli.skill_summary(frontmatter) == "Reviews Python diffs for type-hint gaps."
+
+
+def test_readme_table_puts_automatic_skills_first_and_formats_each_example(source: Path) -> None:
+    skills = [
+        write_described_skill(source, "beta", short="Planning a change.", example="/beta plan.md", manual=True),
+        write_described_skill(source, "gamma", short="Tracing a | b.", example="How does `sync` work?"),
+        write_described_skill(source, "alpha", short="Reviewing a diff.", example="/alpha", manual=True),
+    ]
+
+    table = cli.readme_table(skills)
+
+    assert table.splitlines() == [
+        "| Skill | Mode | Use it when | Example |",
+        "|---|---|---|---|",
+        '| `gamma` | Automatic | Tracing a \\| b. | "How does `sync` work?" |',
+        "| `alpha` | Manual | Reviewing a diff. | `/alpha` |",
+        "| `beta` | Manual | Planning a change. | `/beta plan.md` |",
+    ]
+
+
+def write_readme(repo: Path, table: str = "") -> Path:
+    """Create a README whose Skills section holds `table` between the two markers."""
+    readme = repo / "README.md"
+    readme.write_text(
+        f"# repo\n\n## Skills\n\nIntro.\n\n{cli.README_TABLE_START}\n{table}\n{cli.README_TABLE_END}\n\n"
+        "## Workflows\n\nMentions `beta` here.\n",
+    )
+    return readme
+
+
+def test_cmd_readme_rewrites_only_the_table_and_is_idempotent(tmp_path: Path) -> None:
     source = tmp_path / "skills"
-    skills = [Skill("alpha", write_skill(source, "alpha")), Skill("beta", write_skill(source, "beta"))]
+    skills = [write_described_skill(source, "alpha", short="Reviewing a diff.", example="/alpha", manual=True)]
+    readme = write_readme(tmp_path, table="| stale |")
 
-    missing = cli.readme_missing_skills(README, skills, tmp_path)
+    assert cli.readme_problem(readme, skills, tmp_path) == (
+        "the Skills table doesn't match the skills' metadata. Run `make readme`"
+    )
+    assert cli.cmd_readme(skills, readme, tmp_path) == 0
+    first = readme.read_text()
+    assert cli.cmd_readme(skills, readme, tmp_path) == 0
 
-    assert missing == ["beta"]
+    assert readme.read_text() == first
+    assert "| `alpha` | Manual | Reviewing a diff. | `/alpha` |" in first
+    assert "| stale |" not in first
+    assert first.startswith("# repo\n\n## Skills\n\nIntro.\n\n")
+    assert first.endswith("## Workflows\n\nMentions `beta` here.\n")
+    assert cli.readme_problem(readme, skills, tmp_path) is None
 
 
-def test_readme_missing_skills_ignores_skills_from_other_repos(tmp_path: Path) -> None:
-    other = write_skill(tmp_path / "work-repo" / "skills", "gamma")
+def test_readme_problem_reports_a_skill_missing_from_the_table(tmp_path: Path) -> None:
+    source = tmp_path / "skills"
+    alpha = write_described_skill(source, "alpha", short="Reviewing a diff.", example="/alpha")
+    readme = write_readme(tmp_path)
+    cli.cmd_readme([alpha], readme, tmp_path)
+    beta = write_described_skill(source, "beta", short="Planning a change.", example="/beta")
 
-    missing = cli.readme_missing_skills(README, [Skill("gamma", other)], tmp_path / "repo")
+    problem = cli.readme_problem(readme, [alpha, beta], tmp_path)
 
-    assert missing == []
+    assert problem is not None
+    assert "Run `make readme`" in problem
 
 
-def test_readme_missing_skills_without_skills_section_reports_all(tmp_path: Path) -> None:
-    skills = [Skill("alpha", write_skill(tmp_path / "skills", "alpha"))]
+def test_readme_problem_ignores_skills_from_other_repos(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    alpha = write_described_skill(repo / "skills", "alpha", short="Reviewing a diff.", example="/alpha")
+    readme = write_readme(repo)
+    cli.cmd_readme([alpha], readme, repo)
+    gamma = write_described_skill(tmp_path / "work-repo" / "skills", "gamma")
 
-    missing = cli.readme_missing_skills("# repo\n\nNo sections.\n", skills, tmp_path)
+    assert cli.readme_problem(readme, [alpha, gamma], repo) is None
+    assert "gamma" not in readme.read_text()
 
-    assert missing == ["alpha"]
+
+def test_readme_without_markers_is_reported_and_left_unchanged(tmp_path: Path) -> None:
+    skills = [write_described_skill(tmp_path / "skills", "alpha", short="Reviewing a diff.", example="/alpha")]
+    readme = tmp_path / "README.md"
+    readme.write_text("# repo\n\nNo sections.\n")
+
+    problem = cli.readme_problem(readme, skills, tmp_path)
+
+    assert problem is not None
+    assert "has no markers" in problem
+    assert cli.cmd_readme(skills, readme, tmp_path) == 1
+    assert readme.read_text() == "# repo\n\nNo sections.\n"
+
+
+def test_validate_fails_when_the_readme_table_is_out_of_date(
+    tmp_path: Path,
+    targets: list[Target],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    source = tmp_path / "skills"
+    skills = [write_described_skill(source, "alpha", short="Reviewing a diff.", example="/alpha")]
+    readme = write_readme(tmp_path, table="| stale |")
+    paths = cli.GlobalPaths(tmp_path / "CLAUDE.md", tmp_path / "AGENTS.md")
+
+    stale = cli.cmd_validate(skills, targets, tmp_path / "no-global", paths, [], readme, repo_root=tmp_path)
+    cli.cmd_readme(skills, readme, tmp_path)
+    current = cli.cmd_validate(skills, targets, tmp_path / "no-global", paths, [], readme, repo_root=tmp_path)
+
+    assert stale == 1
+    assert current == 0
+    assert "Run `make readme`" in capsys.readouterr().out
+
+
+def test_manual_skills_lists_what_each_tool_cannot_load_itself(source: Path, targets: list[Target]) -> None:
+    skills = [
+        write_described_skill(source, "alpha", short="Reviewing a diff.", manual=True),
+        write_described_skill(source, "beta", short="Tracing code."),
+        Skill("claude-only", write_skill(source, "claude-only", f"name: claude-only\ndescription: {VALID_DESCRIPTION}\n{MANUAL}")),
+    ]
+    claude, codex = targets
+
+    assert cli.manual_skills(claude, skills) == [
+        cli.ListedSkill("alpha", "Reviewing a diff."),
+        cli.ListedSkill("claude-only", "Reviews Python diffs for type-hint gaps."),
+    ]
+    assert cli.manual_skills(codex, skills) == [cli.ListedSkill("alpha", "Reviewing a diff.")]
+
+
+def test_manual_skills_includes_skills_another_repo_put_in_the_tools_folder(
+    tmp_path: Path,
+    source: Path,
+    targets: list[Target],
+) -> None:
+    claude = targets[0]
+    other_repo = tmp_path / "work-repo" / "skills"
+    work = write_described_skill(other_repo, "work-plan", manual=True)
+    write_described_skill(other_repo, "work-auto")
+    claude.root.mkdir(parents=True)
+    (claude.root / "work-plan").symlink_to(work.path, target_is_directory=True)
+    (claude.root / "work-auto").symlink_to(other_repo / "work-auto", target_is_directory=True)
+    write_skill(claude.root / "synced", "from-claude-ai", f"name: from-claude-ai\ndescription: {VALID_DESCRIPTION}\n{MANUAL}")
+    write_skill(claude.root, "synced-like", f"name: synced-like\ndescription: [broken\n{MANUAL}")
+    alpha = write_described_skill(source, "alpha", short="Reviewing a diff.", manual=True)
+
+    listed = cli.manual_skills(claude, [alpha])
+
+    assert listed == [
+        cli.ListedSkill("alpha", "Reviewing a diff."),
+        cli.ListedSkill("work-plan", "Reviews Python diffs for type-hint gaps."),
+    ]
+
+
+def test_manual_skills_section_names_the_tools_folder_and_lists_each_skill(targets: list[Target]) -> None:
+    claude = targets[0]
+
+    section = cli.manual_skills_section(claude, [cli.ListedSkill("alpha", "Reviewing a diff.")])
+
+    assert section.startswith("## Skills that run only by name\n\nThe skills below load only when I type")
+    assert f"under `{claude.root}/`" in section
+    assert section.endswith("\n\n- `alpha`: Reviewing a diff.")
+    assert cli.manual_skills_section(claude, []) == ""
 
 
 def test_broken_links_accepts_links_that_resolve(source: Path) -> None:
@@ -572,3 +786,37 @@ def test_main_sync_fails_when_global_rules_are_missing(
     exit_code = cli.main(["--source", str(source), "sync"])
 
     assert exit_code == 1
+
+
+def test_main_sync_ends_each_global_file_with_that_tools_run_by_name_skills(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    source: Path,
+    targets: list[Target],
+) -> None:
+    monkeypatch.setenv("CLAUDE_SKILLS_DIR", str(targets[0].root))
+    monkeypatch.setenv("CODEX_SKILLS_DIR", str(targets[1].root))
+    monkeypatch.setenv("CLAUDE_HOME", str(tmp_path / "claude"))
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
+    monkeypatch.setattr(cli, "default_hook_files", list)
+    global_dir = tmp_path / "global"
+    global_dir.mkdir()
+    (global_dir / "rules.md").write_text("- A rule.\n")
+    monkeypatch.setattr(cli, "GLOBAL_DIR", global_dir)
+    write_described_skill(source, "alpha", short="Reviewing a diff.", manual=True)
+    write_described_skill(source, "beta", short="Tracing code.")
+
+    first = cli.main(["--source", str(source), "sync"])
+    claude_md = (tmp_path / "claude" / "CLAUDE.md").read_text()
+    agents_md = (tmp_path / "codex" / "AGENTS.md").read_text()
+    second = cli.main(["--source", str(source), "sync"])
+
+    assert first == 0
+    assert second == 0
+    assert claude_md.endswith("\n\n- `alpha`: Reviewing a diff.\n")
+    assert f"under `{targets[0].root}/`" in claude_md
+    assert f"under `{targets[1].root}/`" in agents_md
+    assert "beta" not in claude_md
+    assert "(global/rules.md and the installed skills)" in claude_md
+    assert (tmp_path / "claude" / "CLAUDE.md").read_text() == claude_md
+    assert not list((tmp_path / "claude").glob("CLAUDE.md.bak-*"))

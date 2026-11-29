@@ -3,7 +3,7 @@
 This repo holds the user's personal agent skills and global instructions for Claude Code and Codex.
 
 - Each directory in `skills/` is one skill. `make sync` symlinks every skill into `~/.claude/skills/` (Claude Code) and `~/.agents/skills/` (Codex).
-- `global/` is the source for the instructions both tools load in every session. `make sync` writes it into `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`.
+- `global/` is the source for the instructions both tools load in every session. `make sync` writes it into `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, and ends each file with a generated list of the skills that run only by name.
 - `hooks/` holds a script both tools run at set moments: on each user message it adds the send time, and after compaction it adds `global/style.md` again. `make sync` installs it in `~/.claude/settings.json` and `~/.codex/hooks.json`, replacing only its own entries.
 
 This file is for agents working on this repo. It is not one of the global files.
@@ -17,7 +17,7 @@ This file is for agents working on this repo. It is not one of the global files.
 - Never edit `~/.claude/skills/synced/`. Claude Code downloads it from the user's claude.ai account and overwrites it.
 - When you change a sentence in a file under `skills/`, search `skills/` for the old sentence. If another file has it word for word, make the same change there, or tell the user why that file keeps the old wording.
 - After adding, renaming, or editing a skill or anything in `global/`, run `make validate`, fix every ERROR, and fix warnings unless there is a stated reason. Then run `make sync`.
-- When you add or rename a skill, update the Skills table in `README.md`: mode, when the user would use it, and a realistic example of what they'd type. If it combines with other skills or the user's prompts in a sequence, add or update a flow under Workflows. `make validate` warns when a skill is missing from the table.
+- When you add or rename a skill, or change its `metadata.short-description`, its `metadata.example`, or whether it is invoke-only, run `make readme`. It writes the Skills table in `README.md` from each skill's frontmatter, so don't edit the table by hand. `make validate` reports an error when the table is out of date. If the skill combines with other skills or the user's prompts in a sequence, add or update a flow under Workflows.
 - The README describes what's here and how to use it. Keep out meta commentary: why a section exists, what a skill replaced, where an idea came from, and when something was tested. That history goes in the `sources/` ledgers.
 - If you change anything in `scripts/` or `hooks/`, run `make test`.
 
@@ -26,7 +26,8 @@ This file is for agents working on this repo. It is not one of the global files.
 | Command | Does |
 |---|---|
 | `make new NAME=x` | Create `skills/x/SKILL.md` from the template |
-| `make validate` | Check every skill against the spec and the rules below |
+| `make validate` | Check every skill against the spec and the rules below, and check that the README's Skills table matches the skills |
+| `make readme` | Rewrite the Skills table in `README.md` from each skill's frontmatter |
 | `make sync` | Remove stale links, link every skill into both tools, and generate the global files. A global file that changed since the last sync is backed up and replaced, and sync prints the diff |
 | `make status` | Show each skill's link state, plus skills in the tool folders that this repo does not manage |
 | `make check-global` | Say whether each global file exists and whether this repo wrote it, and print how any changed file differs from what sync writes |
@@ -60,6 +61,17 @@ At startup each tool sees only every skill's `name` and `description`. The agent
 - Keep skills from overlapping. If two descriptions match the same request, the agent picks unpredictably. Narrow one or merge them.
 - Name skills by activity or subject. Avoid vague names like `helper` or `utils`.
 - Give related skills a shared prefix so they group together when the user types `/` or `$`: `my-review-adversarial`, `my-review-code`. Every skill in this repo starts with `my-`, so typing `/my-` or `$my-` lists only these among the hundreds of commands and skills the tools ship. Don't reuse a name a tool already ships, such as Claude Code's `/code-review`.
+
+### The two fields a person reads
+
+The `description` is written for the agent's matching. Two keys under `metadata` hold the text a person reads, and neither tool acts on them.
+
+| Key | Write | Shown in |
+|---|---|---|
+| `short-description` | One or two sentences on when to use the skill and what it gives back, under 200 characters. Don't address the reader as "you": in the global files "you" is the agent | The "Use it when" column of the README's Skills table, and for an invoke-only skill its line in the global files |
+| `example` | What the user would type: `/name` with a realistic task, or a plain request for an automatic skill | The "Example" column of the README's Skills table |
+
+`make validate` warns when a skill in this repo lacks either key, and when an invoke-only skill from another source folder lacks `short-description`.
 
 ### Automatic or invoke-only
 
@@ -104,6 +116,8 @@ After `make sync`, test the skill in fresh sessions of both tools. A skill added
 ## Global instructions
 
 `make sync` writes the same text into `~/.claude/CLAUDE.md` (Claude Code) and `~/.codex/AGENTS.md` (Codex): `global/rules.md`, then `global/style.md` if it exists. Both tools load that file in every session.
+
+Each file then ends with a generated section, "Skills that run only by name". It tells the agent to name an invoke-only skill and ask whether to use it when the user's request is for the thing the skill does, and it lists every invoke-only skill in that tool's folder with its `short-description`. The list includes skills another repo linked into the folder, and uses the first sentence of the description for a skill that has no `short-description`. The instruction's wording is in `manual_skills_section` in `scripts/skills.py`.
 
 - `rules.md` holds working rules for every task. `style.md` holds how to communicate. Both are plain Markdown with no frontmatter.
 - Keep the combined text short. Claude Code's docs target under 200 lines per `CLAUDE.md` and say longer files reduce adherence. Codex reads at most 32 KiB by default. `make validate` warns past either limit.

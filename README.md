@@ -22,9 +22,10 @@ make sync           # links the skills, writes the global files, installs the ho
 |---|---|---|---|
 | Skills | `skills/<name>/` | `~/.claude/skills/<name>` (symlink) | `~/.agents/skills/<name>` (symlink) |
 | Working rules, then any other repo's rules named in `local.mk`, then writing and communication style | `global/rules.md`, then each `GLOBAL_EXTRA` file, then `global/style.md` | `~/.claude/CLAUDE.md` (copy) | `~/.codex/AGENTS.md` (copy) |
+| The list of skills that run only by name | `metadata.short-description` in each installed skill's `SKILL.md` | The end of `~/.claude/CLAUDE.md` | The end of `~/.codex/AGENTS.md` |
 | Hooks | `hooks/session_context.py` | `hooks` in `~/.claude/settings.json` | `~/.codex/hooks.json` |
 
-Both tools get the same global text and load it in every session. There's nothing to select or switch.
+Both tools get the same rules and style and load them in every session. There's nothing to select or switch.
 
 The hooks add two things the global text can't:
 
@@ -35,33 +36,39 @@ The hooks add two things the global text can't:
 
 **Automatic** skills load on their own when a request matches; you can also invoke them by name. **Manual** skills run only when you invoke them: `/name` in Claude Code, `$name` in Codex.
 
+An agent can't load a manual skill itself, and the tools don't show it the manual skills. So each tool's global file ends with a list of them, one line per skill from the "Use it when" column below. When your request is for the thing a manual skill does, such as a review, the agent names the skill and asks whether to use it. Ask "what skills do I have?" to see the list in a session.
+
+The table is generated. To change a row, edit `metadata.short-description` or `metadata.example` in the skill's `SKILL.md` and run `make readme`.
+
+<!-- skills-table:start. `make readme` writes this table from each skill's metadata. Edit the skill, not the table. -->
 | Skill | Mode | Use it when | Example |
 |---|---|---|---|
-| `my-how` | Automatic | You want to understand code before changing it, or ask where something should live | "How does `make sync` decide whether to overwrite `CLAUDE.md`?" |
-| `my-blast-radius` | Automatic | A change looks small but you don't trust it. It proves what the change is safe because of, by running code | "What could commit 04168bc break?" |
-| `my-tdd` | Automatic | Fixing a bug that has a cheap test path, or you want a failing test first | "Bug: `slugify('Hello, World!')` returns `hello,-world!`. Fix it." |
-| `my-technical-writing` | Automatic | Writing a document a reader sees cold: a README, docs, a design doc, a plan, a ticket, a commit message. It adds document types and formats to the writing rules in `global/style.md` | "Write a README section on how to run the tests." |
-| `my-pr-description` | Automatic | Writing a PR title and description: why the change exists and what it does, then how | "Write a PR description for this branch." |
-| `my-unslop` | Automatic | Cleaning up or reviewing existing text against the writing rules, or making the agent redo its last reply when it broke them | "Clean up this paragraph: ..." |
-| `my-review-adversarial` | Manual | Reviewing a PR or a large change. Three reviewers each look for a different kind of problem (correctness and security, design, code quality), then the findings are filtered into Act on, Consider, Noted, and Dismissed | `/my-review-adversarial review PR 123` |
-| `my-review-ai-feedback` | Manual | Deciding what to do about reviews written by AI agents. It checks each finding against the code or plan, confirms or refutes it, and says which decisions are yours and which the agent's | `/my-review-ai-feedback reviews.md` |
-| `my-review-cross-check` | Manual | Checking another reviewer's findings on a change you also reviewed. It confirms or refutes each against the code, gives its own severity, and says whether its own findings still stand. The orchestrator uses it when reviewing someone else's PR | `/my-review-cross-check` |
-| `my-review-code` | Manual | A one-pass review of a code change for design flaws, code smells, and bugs, each finding confirmed against the code. Uncommitted changes by default, else the branch | `/my-review-code` |
-| `my-review-pre-pr` | Manual | The last review before a pull request: what only the whole branch shows, such as consistency across files, leftovers, drifted names, and completeness against the plan | `/my-review-pre-pr plans/2026-11-03-done-column.md` |
-| `my-review-followup` | Manual | Handing a plan or change to another agent for a follow-up review. Drafts the brief: what to read, what is decided and why, what changed, where to focus | `/my-review-followup` |
-| `my-architect` | Manual | The design is still open: a new module, API, or data model with several viable shapes. Proposes 2 or 3 designs as real types and signatures, recommends one, and stops | `/my-architect a cache for the pricing API` |
-| `my-why` | Manual | You want the reason code is the way it is, from git history, PRs, tickets, and docs. Grades every claim by confidence, and says exactly what it couldn't find. Not for debugging a failure | `/my-why is the retry limit 3 in the upload client?` |
-| `my-reflect` | Manual | A session went wrong or taught something worth keeping. Three reviewers read the session, most findings are dropped, and you approve each proposed edit to a skill, the global rules, or the project's `AGENTS.md` | `/my-reflect` |
-| `my-implementation-plan` | Manual | Writing a milestone-by-milestone plan for a coding agent that was not in the conversation, after the approach is agreed | `/my-implementation-plan plans/2026-11-03-done-column.md` |
-| `my-implementation-plan-review` | Manual | Reviewing an implementation plan against the code before anything is built. Read-only | `/my-implementation-plan-review plans/2026-11-03-done-column.md` |
-| `my-implementation-plan-execute` | Manual | Building a plan one milestone at a time, surfacing open questions first and stopping for your review after each milestone | `/my-implementation-plan-execute plans/2026-11-03-done-column.md` |
-| `my-project-plan` | Manual | Writing a plan for a multi-step project that is not all code: tools, documents, people | `/my-project-plan plans/evals.md` |
-| `my-project-plan-review` | Manual | Reviewing a project plan: goal, milestone order, evidence of done, and the tool assumptions it relies on. Read-only | `/my-project-plan-review plans/evals.md` |
-| `my-figure-it-out` | Manual | A task too big to just do and too small for a written plan. Frames a checkable definition of done, captures a baseline, and works in small verified units | `/my-figure-it-out move every caller to AsyncStore` |
-| `my-teach` | Manual | Understanding a change, subsystem, or concept, not just getting a summary. Starts from a plain definition and builds diagrams up one piece at a time | `/my-teach the retry worker` |
-| `my-create-git-worktree` | Manual | Starting a branch in its own folder next to the repo, from the remote's latest base, with no upstream until the first push | `/my-create-git-worktree ui-updates` |
-| `my-switchboard-orchestrator` | Manual | Directing Switchboard's coding agents from this session: briefing, review rounds, and reports, without writing code. Add `plan`, `analysis`, or `data science` after it | `/my-switchboard-orchestrator plan` |
-| `my-engineering-principles` | Manual | You want the principle index in context. Other skills link to individual principles, so you rarely need this | `/my-engineering-principles` |
+| `my-blast-radius` | Automatic | A change looks small but isn't trusted. Finds what it could break outside its own diff, and proves the facts its safety depends on by running code. | "What could commit 04168bc break?" |
+| `my-how` | Automatic | Understanding how code works before changing it, or deciding where new code should live. | "How does `make sync` decide whether to overwrite `CLAUDE.md`?" |
+| `my-pr-description` | Automatic | Writing a PR title and description: why the change exists, what it does, and how it was tested. | "Write a PR description for this branch." |
+| `my-tdd` | Automatic | Fixing a bug that has a cheap test path, or any change where a failing test should come first. | "Bug: `slugify('Hello, World!')` returns `hello,-world!`. Fix it." |
+| `my-technical-writing` | Automatic | Writing a document a reader sees cold: a README, docs, a design doc, a plan, a ticket, or a commit message. | "Write a README section on how to run the tests." |
+| `my-unslop` | Automatic | Cleaning up or reviewing existing text against the writing rules, or redoing the agent's last reply when it broke them. | "Clean up this paragraph: ..." |
+| `my-architect` | Manual | The design of new code is still open: a module, API, or data model with several workable shapes. Proposes two or three designs as real types and signatures, recommends one, and stops. | `/my-architect a cache for the pricing API` |
+| `my-create-git-worktree` | Manual | Starting a branch in its own folder next to the repo, from the remote's latest base. | `/my-create-git-worktree ui-updates` |
+| `my-engineering-principles` | Manual | Loading the index of engineering principles. Other skills link to individual principles, so this is rarely needed. | `/my-engineering-principles` |
+| `my-figure-it-out` | Manual | A task too big to just do and too small for a written plan, such as a migration across many call sites. Works in small verified units and reports with evidence. | `/my-figure-it-out move every caller to AsyncStore` |
+| `my-implementation-plan` | Manual | Writing a milestone-by-milestone plan for a coding agent that was not in the conversation, after the approach is agreed. | `/my-implementation-plan plans/2026-11-03-done-column.md` |
+| `my-implementation-plan-execute` | Manual | Building a plan one milestone at a time, with open questions raised first and a stop for review after each milestone. | `/my-implementation-plan-execute plans/2026-11-03-done-column.md` |
+| `my-implementation-plan-review` | Manual | Reviewing an implementation plan against the code before anything is built. Read-only. | `/my-implementation-plan-review plans/2026-11-03-done-column.md` |
+| `my-project-plan` | Manual | Writing a plan for a multi-step project that is not all code: tools, documents, people. | `/my-project-plan plans/evals.md` |
+| `my-project-plan-review` | Manual | Reviewing a project plan before work starts: its goal, milestone order, evidence of done, and the tool assumptions it relies on. Read-only. | `/my-project-plan-review plans/evals.md` |
+| `my-reflect` | Manual | A session went wrong or taught something worth keeping. Proposes edits to a skill, the global rules, or the project's `AGENTS.md`, and applies the approved ones. | `/my-reflect` |
+| `my-review-adversarial` | Manual | Reviewing a PR or a large or risky change. Three reviewers each look for a different kind of problem, and the findings are filtered before they are reported. | `/my-review-adversarial review PR 123` |
+| `my-review-ai-feedback` | Manual | Deciding what to do about reviews written by AI agents. Checks each finding against the code or plan, and says whose decision each one is. | `/my-review-ai-feedback reviews.md` |
+| `my-review-code` | Manual | One review pass over a code change for design flaws, code smells, and bugs, each finding confirmed against the code. Reviews uncommitted changes by default, else the branch. | `/my-review-code` |
+| `my-review-cross-check` | Manual | Checking another reviewer's findings on a change this agent also reviewed. Confirms or refutes each one against the code. | `/my-review-cross-check` |
+| `my-review-followup` | Manual | Handing a plan or change to another agent for a follow-up review. Drafts the brief: what to read, what is decided, what changed, and where to focus. | `/my-review-followup` |
+| `my-review-pre-pr` | Manual | The last review before a pull request: what only the whole branch shows, such as leftovers, drifted names, and gaps against the plan. | `/my-review-pre-pr plans/2026-11-03-done-column.md` |
+| `my-switchboard-orchestrator` | Manual | Directing Switchboard's coding agents from one session: briefs, review rounds, and reports, without writing code. Takes `plan`, `analysis`, or `data science` after its name. | `/my-switchboard-orchestrator plan` |
+| `my-teach` | Manual | Understanding a change, subsystem, or concept, not just getting a summary of it. Builds the explanation and its diagrams up one piece at a time. | `/my-teach the retry worker` |
+| `my-why` | Manual | Finding the reason code is the way it is, from git history, PRs, tickets, and docs. Not for debugging a failure. | `/my-why is the retry limit 3 in the upload client?` |
+<!-- skills-table:end -->
 
 ## Workflows
 
@@ -153,7 +160,8 @@ When the orchestrator posts a pull request review for you, it signs the review w
 | Task | Command |
 |---|---|
 | Update this computer with changes pushed from another one (runs `git pull`, then `make sync`) | `make pull` |
-| Create a skill | `make new NAME=my-skill` (add `MANUAL=1` for invoke-only), fill in `SKILL.md`, then `make validate sync` |
+| Create a skill | `make new NAME=my-skill` (add `MANUAL=1` for invoke-only), fill in `SKILL.md`, then `make readme validate sync` |
+| Change a skill's row in the Skills table, or its line in the list of manual skills | Edit `metadata.short-description` or `metadata.example` in its `SKILL.md`, then `make readme sync` |
 | Move a skill created in `~/.claude/skills` into the repo | `make adopt NAME=my-skill` |
 | Change global rules or style | Edit `global/rules.md` or `global/style.md`, then `make sync` |
 | Change another repo's rules that `GLOBAL_EXTRA` includes, such as the work rules | Edit that repo's rules file, then `make sync` here |
@@ -164,6 +172,7 @@ When the orchestrator posts a pull request review for you, it signs the review w
 What needs `make sync`:
 
 - **Editing an existing skill: no.** The tool folders are symlinks into this repo, so edits apply right away.
+- **Editing a manual skill's `short-description`, or changing whether a skill is manual: yes.** The global files hold a copy of the list of manual skills.
 - **Adding, renaming, or deleting a skill: yes.** A symlink has to be created or removed.
 - **Editing anything in `global/`: yes.** Those files are copies, so a change takes effect only after `make sync` rewrites them, and only in sessions started after that.
 

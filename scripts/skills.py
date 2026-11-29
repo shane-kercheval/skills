@@ -2,9 +2,12 @@
 Manage personal agent skills and global instructions.
 
 Links each skill directory in the source folders into the Claude Code and Codex personal skill
-folders, validates skills against the Agent Skills spec and authoring best practices, and
-generates the tools' global instruction files from global/ (see global_files.py), and installs the
-hooks in hooks/ (see hook_config.py).
+folders, validates skills against the Agent Skills spec and authoring best practices, generates
+the tools' global instruction files from global/ (see global_files.py), and installs the hooks in
+hooks/ (see hook_config.py).
+
+Two texts are generated from each skill's `metadata`: the Skills table in README.md, and the list
+of skills that run only by name at the end of each global file.
 
 The script only ever creates, replaces, or removes symlinks that point into a source folder. It
 never deletes a real directory. `adopt` moves a real directory into the repo and links it back.
@@ -27,6 +30,7 @@ from global_files import (
     build_files,
     check_global,
     default_global_paths,
+    display_path,
     file_state,
     review_differences,
     size_warnings,
@@ -38,7 +42,20 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCE = REPO_ROOT / "skills"
 GLOBAL_DIR = REPO_ROOT / "global"
 README_PATH = REPO_ROOT / "README.md"
-README_SKILLS_SECTION = re.compile(r"^## Skills\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+README_TABLE_START = (
+    "<!-- skills-table:start. `make readme` writes this table from each skill's metadata. "
+    "Edit the skill, not the table. -->"
+)
+README_TABLE_END = "<!-- skills-table:end -->"
+MODE_LABELS = {"auto": "Automatic", "manual": "Manual", "mixed": "Mixed"}
+
+# Keys this repo keeps in a skill's `metadata` map, which neither tool acts on. The README table
+# and the list of run-by-name skills in the global files are generated from them.
+SHORT_DESCRIPTION_KEY = "short-description"
+EXAMPLE_KEY = "example"
+# The list of run-by-name skills loads in every session, so each line has to stay short.
+MAX_SHORT_DESCRIPTION_CHARS = 200
+MANUAL_SKILLS_HEADING = "## Skills that run only by name"
 
 # Hard limits from the Agent Skills spec (https://agentskills.io/specification).
 MAX_NAME_CHARS = 64
@@ -247,8 +264,37 @@ def read_codex_policy(skill_dir: Path) -> tuple[bool, str | None]:
     return allow, None
 
 
-def validate_skill(skill: Skill) -> ValidationResult:
-    """Check one skill against the spec (errors) and authoring best practices (warnings)."""
+def metadata_text(frontmatter: dict[str, object], key: str) -> str:
+    """Return a string value from the skill's `metadata` map, or "" when it has none."""
+    metadata = frontmatter.get("metadata")
+    value = metadata.get(key) if isinstance(metadata, dict) else None
+    return " ".join(value.split()) if isinstance(value, str) else ""
+
+
+def first_sentence(text: str) -> str:
+    """Return the text up to the end of its first sentence."""
+    match = re.match(r"(.+?[.!?])(\s|$)", text.strip(), re.DOTALL)
+    return match.group(1) if match else text.strip()
+
+
+def skill_summary(frontmatter: dict[str, object]) -> str:
+    """
+    Return one line on when to use the skill: its `metadata.short-description`, or the first
+    sentence of its description when it has none, as a skill from another repo may not.
+    """
+    short = metadata_text(frontmatter, SHORT_DESCRIPTION_KEY)
+    if short and "TODO" not in short:
+        return short
+    description = frontmatter.get("description")
+    return first_sentence(" ".join(description.split())) if isinstance(description, str) else ""
+
+
+def validate_skill(skill: Skill, readme_fields: bool = False) -> ValidationResult:
+    """
+    Check one skill against the spec (errors) and authoring best practices (warnings).
+
+    `readme_fields` also requires the metadata that the README's Skills table shows.
+    """
     result = ValidationResult(skill=skill, errors=[], warnings=[])
     frontmatter, body, error = read_frontmatter(skill.path / "SKILL.md")
     if error or frontmatter is None:
@@ -306,6 +352,22 @@ def validate_skill(skill: Skill) -> ValidationResult:
     if isinstance(compatibility, str) and len(compatibility) > MAX_COMPATIBILITY_CHARS:
         result.errors.append(f"`compatibility` is longer than {MAX_COMPATIBILITY_CHARS} characters")
 
+    metadata = frontmatter.get("metadata", {})
+    if not isinstance(metadata, dict) or not all(
+        isinstance(key, str) and isinstance(value, str) for key, value in metadata.items()
+    ):
+        result.errors.append("`metadata` must be a map from string keys to string values")
+    short = metadata_text(frontmatter, SHORT_DESCRIPTION_KEY)
+    example = metadata_text(frontmatter, EXAMPLE_KEY)
+    for key, value in ((SHORT_DESCRIPTION_KEY, short), (EXAMPLE_KEY, example)):
+        if "TODO" in value:
+            result.errors.append(f"`metadata.{key}` still contains TODO")
+    if len(short) > MAX_SHORT_DESCRIPTION_CHARS:
+        result.warnings.append(
+            f"`metadata.{SHORT_DESCRIPTION_KEY}` is {len(short)} characters. Keep it under "
+            f"{MAX_SHORT_DESCRIPTION_CHARS}: it loads in every session",
+        )
+
     when_to_use = frontmatter.get("when_to_use")
     listing = description + (when_to_use if isinstance(when_to_use, str) else "")
     if len(listing) > MAX_CLAUDE_LISTING_CHARS:
@@ -330,6 +392,14 @@ def validate_skill(skill: Skill) -> ValidationResult:
             "`policy: allow_implicit_invocation: false`",
         )
     result.listing_chars = len(name if isinstance(name, str) else "") + len(description)
+    manual = not result.claude_auto or not result.codex_auto
+    if not short and (manual or readme_fields):
+        result.warnings.append(
+            f"`metadata.{SHORT_DESCRIPTION_KEY}` is missing. The README's Skills table and the list "
+            "of run-by-name skills in the global files show it",
+        )
+    if not example and readme_fields:
+        result.warnings.append(f"`metadata.{EXAMPLE_KEY}` is missing. The README's Skills table shows it")
 
     line_count = len((skill.path / "SKILL.md").read_text(encoding="utf-8").splitlines())
     if line_count > MAX_SKILL_LINES:
@@ -374,6 +444,9 @@ SKILL_TEMPLATE = """\
 name: {name}
 description: TODO Say what this skill does and when to use it, in third person. Put the trigger \
 words first. Example "Reviews Python diffs for X. Use when the user asks for Y or mentions Z."
+metadata:
+  short-description: TODO One or two sentences on when to use the skill, written for a person
+  example: TODO What the user would type, such as /{name} or a plain request
 {extra_frontmatter}---
 
 # {title}
@@ -462,6 +535,7 @@ def cmd_status(
     global_extra: list[Path],
 ) -> int:
     """Print each skill's link state per tool, unmanaged entries, and global file states."""
+    sections = global_sections(targets, skills, global_paths)
     width = max([len(skill.name) for skill in skills] + [5])
     print(f"{'skill':<{width}}  {'mode':<7} " + "  ".join(f"{t.tool:<10}" for t in targets))
     for skill in skills:
@@ -481,7 +555,7 @@ def cmd_status(
         ]
         if others:
             print(f"\nNot managed by this repo in {target.root}: {', '.join(others)}")
-    files, errors = build_files(global_dir, global_paths, global_extra)
+    files, errors = build_files(global_dir, global_paths, global_extra, sections)
     if files or errors:
         print("\nGlobal instruction files:")
     for error in errors:
@@ -518,18 +592,145 @@ def cmd_link(
     return 1 if skipped else 0
 
 
-def readme_missing_skills(readme_text: str, skills: list[Skill], repo_root: Path) -> list[str]:
+def repo_skills(skills: list[Skill], repo_root: Path) -> list[Skill]:
+    """Return the skills that live in this repo, leaving out other source folders such as a work repo."""
+    return [skill for skill in skills if real(skill.path).is_relative_to(real(repo_root))]
+
+
+def example_cell(example: str) -> str:
+    """Show what the user types: a command in code font, a plain request in quotation marks."""
+    if not example:
+        return ""
+    return f"`{example}`" if example.startswith(("/", "$")) else f'"{example}"'
+
+
+def readme_table(skills: list[Skill]) -> str:
     """
-    Return the names of this repo's skills that the README's "## Skills" section doesn't mention
-    as `name`. Skills from other source folders (for example a work repo) are not checked.
+    Return the README's Skills table: one row per skill, automatic skills first, then by name. Mode
+    comes from the invocation settings, and the last two columns from the skill's metadata.
     """
-    match = README_SKILLS_SECTION.search(readme_text)
-    section = match.group(1) if match else ""
-    return [
-        skill.name
-        for skill in skills
-        if real(skill.path).is_relative_to(real(repo_root)) and f"`{skill.name}`" not in section
-    ]
+    rows: list[tuple[int, str, str]] = []
+    for skill in skills:
+        frontmatter, _, _ = read_frontmatter(skill.path / "SKILL.md")
+        frontmatter = frontmatter or {}
+        mode = invocation_mode(skill)
+        cells = [
+            f"`{skill.name}`",
+            MODE_LABELS[mode],
+            metadata_text(frontmatter, SHORT_DESCRIPTION_KEY),
+            example_cell(metadata_text(frontmatter, EXAMPLE_KEY)),
+        ]
+        row = "| " + " | ".join(cell.replace("|", "\\|") for cell in cells) + " |"
+        rows.append((list(MODE_LABELS).index(mode), skill.name, row))
+    header = ["| Skill | Mode | Use it when | Example |", "|---|---|---|---|"]
+    return "\n".join(header + [row for _, _, row in sorted(rows)])
+
+
+def render_readme(readme_text: str, table: str) -> str | None:
+    """Return the README with the table between its two markers replaced, or None without markers."""
+    start = readme_text.find(README_TABLE_START)
+    end = readme_text.find(README_TABLE_END)
+    if start == -1 or end < start:
+        return None
+    return f"{readme_text[: start + len(README_TABLE_START)]}\n{table}\n{readme_text[end:]}"
+
+
+def readme_problem(readme_path: Path, skills: list[Skill], repo_root: Path) -> str | None:
+    """Return why the README's Skills table needs `make readme`, or None when it is current."""
+    in_repo = repo_skills(skills, repo_root)
+    if not in_repo or not readme_path.is_file():
+        return None
+    readme_text = readme_path.read_text(encoding="utf-8")
+    expected = render_readme(readme_text, readme_table(in_repo))
+    if expected is None:
+        return (
+            "the Skills table has no markers. Put these two lines where the table goes, then run "
+            f"`make readme`: {README_TABLE_START} and {README_TABLE_END}"
+        )
+    if expected != readme_text:
+        return "the Skills table doesn't match the skills' metadata. Run `make readme`"
+    return None
+
+
+def cmd_readme(skills: list[Skill], readme_path: Path, repo_root: Path) -> int:
+    """Rewrite the README's Skills table from the metadata of this repo's skills."""
+    readme_text = readme_path.read_text(encoding="utf-8")
+    updated = render_readme(readme_text, readme_table(repo_skills(skills, repo_root)))
+    if updated is None:
+        print(f"ERROR {readme_path.name}: {readme_problem(readme_path, skills, repo_root)}", file=sys.stderr)
+        return 1
+    if updated == readme_text:
+        print(f"{readme_path.name}: the Skills table is up to date")
+        return 0
+    readme_path.write_text(updated, encoding="utf-8")
+    print(f"{readme_path.name}: the Skills table was rewritten")
+    return 0
+
+
+@dataclass(frozen=True)
+class ListedSkill:
+    """A skill that runs only by name, with the line the global file shows for it."""
+
+    name: str
+    summary: str
+
+
+def is_manual_for(tool: str, skill_dir: Path, frontmatter: dict[str, object]) -> bool:
+    """Whether the tool keeps the skill out of its startup listing, so only the user can run it."""
+    if tool == "codex":
+        allow, _ = read_codex_policy(skill_dir)
+        return not allow
+    return frontmatter.get("disable-model-invocation") is True
+
+
+def manual_skills(target: Target, skills: list[Skill]) -> list[ListedSkill]:
+    """
+    Return the skills that run only by name in the target's tool once a sync has linked `skills`:
+    those skills, plus any skill another repo put in the tool's folder.
+    """
+    folders = {skill.name: skill.path for skill in skills}
+    if target.root.is_dir():
+        for entry in sorted(target.root.iterdir()):
+            if entry.name.startswith(".") or entry.name in RESERVED_ENTRIES or entry.name in folders:
+                continue
+            if (entry / "SKILL.md").is_file():
+                folders[entry.name] = entry
+    listed: list[ListedSkill] = []
+    for name in sorted(folders):
+        frontmatter, _, error = read_frontmatter(folders[name] / "SKILL.md")
+        if error or frontmatter is None or not is_manual_for(target.tool, folders[name], frontmatter):
+            continue
+        listed.append(ListedSkill(name, skill_summary(frontmatter)))
+    return listed
+
+
+def manual_skills_section(target: Target, listed: list[ListedSkill]) -> str:
+    """
+    Return the section that ends a tool's global file: what the agent does with skills it can't
+    load itself, then one line per skill. Empty when no skill runs only by name.
+    """
+    if not listed:
+        return ""
+    instruction = (
+        "The skills below load only when I type their name, so you can't load them yourself. When my "
+        "request is for the thing one of them does, such as a review, a plan, or a design, say so "
+        "before you start: name the skill and ask whether to use it. If I say yes, read `SKILL.md` in "
+        f"the skill's folder under `{display_path(target.root)}/` and follow it. Don't suggest a skill "
+        "for work that is already under way, and don't repeat a suggestion I didn't take. When I ask "
+        "what skills I have, show this list."
+    )
+    lines = [f"- `{skill.name}`: {skill.summary}" for skill in listed]
+    return "\n".join([MANUAL_SKILLS_HEADING, "", instruction, "", *lines])
+
+
+def global_sections(targets: list[Target], skills: list[Skill], paths: GlobalPaths) -> dict[Path, str]:
+    """Return each tool's own section for its global file, keyed by that file's path."""
+    files = {"claude": paths.claude_md, "codex": paths.codex_agents_md}
+    return {
+        files[target.tool]: manual_skills_section(target, manual_skills(target, skills))
+        for target in targets
+        if target.tool in files
+    }
 
 
 def listing_report(results: list[ValidationResult]) -> tuple[int, int, bool]:
@@ -541,24 +742,29 @@ def listing_report(results: list[ValidationResult]) -> tuple[int, int, bool]:
 
 def cmd_validate(
     skills: list[Skill],
+    targets: list[Target],
     global_dir: Path,
     global_paths: GlobalPaths,
     global_extra: list[Path],
     readme_path: Path,
+    repo_root: Path = REPO_ROOT,
 ) -> int:
     """
-    Validate skills and global/, check the README lists every skill, report the automatic listing
-    size, and return 1 on errors.
+    Validate skills and global/, check the README's Skills table against the skills' metadata,
+    report the automatic listing size, and return 1 on errors.
     """
-    results = [validate_skill(skill) for skill in skills]
+    in_repo = {skill.name for skill in repo_skills(skills, repo_root)}
+    results = [validate_skill(skill, readme_fields=skill.name in in_repo) for skill in skills]
     skill_paths = {skill.name: skill.path for skill in skills}
     for result in results:
         result.errors.extend(broken_links(result.skill, skill_paths))
-    readme_text = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
-    for name in readme_missing_skills(readme_text, skills, REPO_ROOT):
-        print(f"README.md\n  warning  `{name}` is missing from the Skills section")
     error_count = 0
-    files, global_errors = build_files(global_dir, global_paths, global_extra)
+    problem = readme_problem(readme_path, skills, repo_root)
+    if problem:
+        print(f"{readme_path.name}\n  ERROR    {problem}")
+        error_count += 1
+    sections = global_sections(targets, skills, global_paths)
+    files, global_errors = build_files(global_dir, global_paths, global_extra, sections)
     if global_errors or size_warnings(files, global_paths):
         print("global/")
     for error in global_errors:
@@ -618,6 +824,7 @@ def build_parser() -> argparse.ArgumentParser:
         command = sub.add_parser(name, help=help_text)
         command.add_argument("--dry-run", action="store_true")
     sub.add_parser("validate", help="check skills against the spec and best practices")
+    sub.add_parser("readme", help="rewrite the README's Skills table from the skills' metadata")
     new = sub.add_parser("new", help="create a skill from the template")
     new.add_argument("name")
     new.add_argument(
@@ -640,7 +847,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "new":
         path = create_skill(args.name, sources[0], manual=args.manual)
-        print(f"created {path / 'SKILL.md'}. Fill it in, then run `make validate sync`")
+        print(f"created {path / 'SKILL.md'}. Fill it in, then run `make readme validate sync`")
         return 0
     if args.command == "adopt":
         path = adopt_skill(args.name, sources[0], targets)
@@ -658,13 +865,17 @@ def main(argv: list[str] | None = None) -> int:
     for error in errors:
         print(f"ERROR {error}", file=sys.stderr)
     if args.command == "check-global":
-        for line in check_global(GLOBAL_DIR, global_paths, global_extra):
+        sections = global_sections(targets, skills, global_paths)
+        for line in check_global(GLOBAL_DIR, global_paths, global_extra, sections):
             print(line)
         return 0
     if args.command == "status":
         return cmd_status(skills, targets, sources, GLOBAL_DIR, global_paths, global_extra)
     if args.command == "validate":
-        return cmd_validate(skills, GLOBAL_DIR, global_paths, global_extra, README_PATH) or (1 if errors else 0)
+        code = cmd_validate(skills, targets, GLOBAL_DIR, global_paths, global_extra, README_PATH)
+        return code or (1 if errors else 0)
+    if args.command == "readme":
+        return cmd_readme(skills, README_PATH, REPO_ROOT)
     if args.command == "unlink":
         prefix = "[dry run] " if args.dry_run else ""
         for entry in unlink_all(targets, sources, args.dry_run):
@@ -677,7 +888,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     exit_code = cmd_link(skills, targets, sources, args.dry_run, prune_stale=args.command == "sync")
     if args.command == "sync":
-        lines, differences = sync_global(GLOBAL_DIR, global_paths, args.dry_run, global_extra)
+        sections = global_sections(targets, skills, global_paths)
+        lines, differences = sync_global(GLOBAL_DIR, global_paths, args.dry_run, global_extra, sections)
         hook_lines = sync_hooks(default_hook_files(), args.dry_run)
         for line in lines + hook_lines:
             print(line)

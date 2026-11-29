@@ -11,7 +11,7 @@ ALL_SOURCES := $(SOURCES) $(EXTRA_SOURCES)
 SKILLS := uv run --quiet python scripts/skills.py $(foreach s,$(ALL_SOURCES),--source $(s)) $(foreach f,$(GLOBAL_EXTRA),--global-extra $(f))
 
 .DEFAULT_GOAL := help
-.PHONY: help status check-global link sync unlink validate new adopt pull test
+.PHONY: help status check-global link sync unlink validate readme new adopt pull test
 
 help:  ## Show the available commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-13s %s\n", $$1, $$2}'
@@ -33,6 +33,9 @@ unlink:  ## Remove every link this repo created (real directories are never touc
 
 validate:  ## Check skills against the spec and authoring best practices
 	@$(SKILLS) validate
+
+readme:  ## Rewrite the README's Skills table from each skill's metadata
+	@$(SKILLS) readme
 
 new:  ## Create a skill: make new NAME=my-skill (add MANUAL=1 for invoke-only)
 	@$(if $(NAME),,$(error NAME is required, e.g. make new NAME=my-skill))

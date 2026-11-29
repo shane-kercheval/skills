@@ -1,8 +1,9 @@
 """
 Generate the tools' global instruction files from the repo's global/ folder.
 
-Both tools get the same text: global/rules.md, then global/style.md. The files are written as
-copies, not symlinks. Claude Code skips a symlinked ~/.claude/CLAUDE.md in Cowork sessions, and
+Both tools get the same text: global/rules.md, then global/style.md. A tool's file can end with
+a section of its own, which skills.py uses for the list of skills that run only by name. The files
+are written as copies, not symlinks. Claude Code skips a symlinked ~/.claude/CLAUDE.md in Cowork sessions, and
 Codex has no way to import one file into another, so each tool's single global file has to hold
 the rules and the style together.
 
@@ -22,7 +23,7 @@ import os
 import re
 import shutil
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -31,6 +32,9 @@ MARKER_PATTERN = re.compile(
     r"sha256:([0-9a-f]{64}) -->\n",
     re.MULTILINE,
 )
+
+# How the marker names a tool's own section, which comes from the installed skills.
+SECTION_SOURCE = "the installed skills"
 
 # Codex stops reading AGENTS.md content past project_doc_max_bytes (32 KiB by default).
 CODEX_MAX_BYTES = 32 * 1024
@@ -69,10 +73,13 @@ def build_files(
     global_dir: Path,
     paths: GlobalPaths,
     extra: Sequence[Path] = (),
+    sections: Mapping[Path, str] | None = None,
 ) -> tuple[list[GeneratedFile], list[str]]:
     """
     Return the files to generate, plus errors. The body is global/rules.md, then each extra file
-    (another repo's rules, named in local.mk), then global/style.md. No global/ folder means none.
+    (another repo's rules, named in local.mk), then global/style.md, then that file's own entry in
+    `sections`, which maps a global file's path to text only that tool gets. No global/ folder
+    means none.
     """
     if not global_dir.is_dir():
         return [], []
@@ -95,12 +102,18 @@ def build_files(
         if style:
             parts.append(style)
             sources.append("global/style.md")
-    body = "\n\n".join(parts)
-    source = sources[0] if len(sources) == 1 else ", ".join(sources[:-1]) + f" and {sources[-1]}"
-    return [
-        GeneratedFile(paths.claude_md, source, body),
-        GeneratedFile(paths.codex_agents_md, source, body),
-    ], []
+    files: list[GeneratedFile] = []
+    for path in (paths.claude_md, paths.codex_agents_md):
+        section = (sections or {}).get(path, "").strip("\n")
+        file_parts = [*parts, section] if section else parts
+        file_sources = [*sources, SECTION_SOURCE] if section else sources
+        files.append(GeneratedFile(path, join_sources(file_sources), "\n\n".join(file_parts)))
+    return files, []
+
+
+def join_sources(sources: Sequence[str]) -> str:
+    """Name the sources of a generated file in a sentence: "a", "a and b", or "a, b and c"."""
+    return sources[0] if len(sources) == 1 else ", ".join(sources[:-1]) + f" and {sources[-1]}"
 
 
 def display_path(path: Path) -> str:
@@ -216,9 +229,10 @@ def sync_global(
     paths: GlobalPaths,
     dry_run: bool,
     extra: Sequence[Path] = (),
+    sections: Mapping[Path, str] | None = None,
 ) -> tuple[list[str], list[Difference]]:
     """Generate every global file. Return printable lines and the files that had differed."""
-    files, errors = build_files(global_dir, paths, extra)
+    files, errors = build_files(global_dir, paths, extra, sections)
     if errors:
         return [f"ERROR {error}" for error in errors], []
     prefix = "[dry run] " if dry_run else ""
@@ -284,12 +298,17 @@ STATE_EXPLANATIONS = {
 }
 
 
-def check_global(global_dir: Path, paths: GlobalPaths, extra: Sequence[Path] = ()) -> list[str]:
+def check_global(
+    global_dir: Path,
+    paths: GlobalPaths,
+    extra: Sequence[Path] = (),
+    sections: Mapping[Path, str] | None = None,
+) -> list[str]:
     """
     Describe each global file before a sync: whether it exists, whether this repo wrote it, and
     how any changed file differs from what sync writes, so the user can see what's worth keeping.
     """
-    files, errors = build_files(global_dir, paths, extra)
+    files, errors = build_files(global_dir, paths, extra, sections)
     if errors:
         return [f"ERROR {error}" for error in errors]
     lines: list[str] = []
