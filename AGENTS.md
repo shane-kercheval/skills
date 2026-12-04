@@ -1,10 +1,10 @@
 # Agent instructions for this repo
 
-This repo holds the user's personal agent skills and global instructions for Claude Code and Codex.
+This repo holds the user's personal agent skills and global instructions for Claude Code, Codex, and Antigravity.
 
-- Each directory in `skills/` is one skill. `make sync` symlinks every skill into `~/.claude/skills/` (Claude Code) and `~/.agents/skills/` (Codex).
-- `global/` is the source for the instructions both tools load in every session. `make sync` writes it into `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, and ends each file with a generated list of the skills that run only by name.
-- `hooks/` holds a script both tools run at set moments: on each user message it adds the send time, and after compaction it adds `global/style.md` again. `make sync` installs it in `~/.claude/settings.json` and `~/.codex/hooks.json`, replacing only its own entries.
+- Each directory in `skills/` is one skill. `make sync` symlinks every skill into `~/.claude/skills/` (Claude Code) and `~/.agents/skills/` (Codex). Antigravity reads skills from Codex's folder.
+- `global/` is the source for the instructions all three tools load in every session. `make sync` writes it into `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.gemini/config/AGENTS.md` (Antigravity), and ends each file with a generated list of the skills that run only by name.
+- `hooks/` holds a script Claude Code and Codex run at set moments: on each user message it adds the send time, and after compaction it adds `global/style.md` again. `make sync` installs it in `~/.claude/settings.json` and `~/.codex/hooks.json`, replacing only its own entries.
 
 This file is for agents working on this repo. It is not one of the global files.
 
@@ -13,7 +13,7 @@ This file is for agents working on this repo. It is not one of the global files.
 - Pushing to `main` is fine in this repo.
 - This repo is public: keep private repo names, PR numbers and customer details out of files and commit messages.
 - Create and edit skills in `skills/`, never in `~/.claude/skills/` or `~/.agents/skills/`. A skill created there is not in this repo, so other machines don't get it.
-- Edit global instructions in `global/`, never in `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`. `make sync` replaces those files, so an edit there survives only in a backup.
+- Edit global instructions in `global/`, never in `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, or `~/.gemini/config/AGENTS.md`. `make sync` replaces those files, so an edit there survives only in a backup.
 - Never edit `~/.claude/skills/synced/`. Claude Code downloads it from the user's claude.ai account and overwrites it.
 - When you change a sentence in a file under `skills/`, search `skills/` for the old sentence. If another file has it word for word, make the same change there, or tell the user why that file keeps the old wording.
 - After adding, renaming, or editing a skill or anything in `global/`, run `make validate`, fix every ERROR, and fix warnings unless there is a stated reason. Then run `make sync`.
@@ -115,12 +115,12 @@ After `make sync`, test the skill in fresh sessions of both tools. A skill added
 
 ## Global instructions
 
-`make sync` writes the same text into `~/.claude/CLAUDE.md` (Claude Code) and `~/.codex/AGENTS.md` (Codex): `global/rules.md`, then `global/style.md` if it exists. Both tools load that file in every session.
+`make sync` writes the same text into `~/.claude/CLAUDE.md` (Claude Code), `~/.codex/AGENTS.md` (Codex), and `~/.gemini/config/AGENTS.md` (Antigravity): `global/rules.md`, then `global/style.md` if it exists. Each tool loads its file in every session. Sync writes Antigravity's file only if `~/.gemini/config/` exists, so a machine without Antigravity gets no file for it. Checked on 2026-12-04 with Antigravity CLI 1.5.24: an agent started through Switchboard had the whole file in its context.
 
-Each file then ends with a generated section, "Skills that run only by name". It tells the agent to name an invoke-only skill and ask whether to use it when the user's request is for the thing the skill does, and it lists every invoke-only skill in that tool's folder with its `short-description`. The list includes skills another repo linked into the folder, and uses the first sentence of the description for a skill that has no `short-description`. The instruction's wording is in `manual_skills_section` in `scripts/skills.py`.
+Each file then ends with a generated section, "Skills that run only by name". It tells the agent to name an invoke-only skill and ask whether to use it when the user's request is for the thing the skill does, and it lists every invoke-only skill in that tool's folder with its `short-description`. The list includes skills another repo linked into the folder, and uses the first sentence of the description for a skill that has no `short-description`. Antigravity's file ends with Codex's list, because Antigravity reads skills from Codex's folder. The instruction's wording is in `manual_skills_section` in `scripts/skills.py`.
 
 - `rules.md` holds working rules for every task. `style.md` holds how to communicate. Both are plain Markdown with no frontmatter.
-- Keep the combined text short. Claude Code's docs target under 200 lines per `CLAUDE.md` and say longer files reduce adherence. Codex reads at most 32 KiB by default. `make validate` warns past either limit.
+- Keep the combined text short. Claude Code's docs target under 200 lines per `CLAUDE.md` and say longer files reduce adherence. Codex reads at most 32 KiB by default. Antigravity reads at most 24,000 bytes of a rule file. `make validate` warns past any of these limits.
 - The style is deliberately not a Claude Code output style. An output style needs a per-machine `outputStyle` setting and doesn't exist in Codex, so one text in both global files is simpler. If Claude Code ever follows the style noticeably worse than Codex, an output style is the thing to try.
 
 ## Keeping these rules current

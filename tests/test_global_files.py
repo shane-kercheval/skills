@@ -261,10 +261,60 @@ def test_size_warnings_flag_long_files(tmp_path: Path, paths: GlobalPaths) -> No
 def test_default_paths_honor_tool_home_env_vars(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("CLAUDE_HOME", str(tmp_path / "c"))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "x"))
+    monkeypatch.setenv("ANTIGRAVITY_CONFIG_DIR", str(tmp_path / "g"))
+    (tmp_path / "g").mkdir()
 
     result = gf.default_global_paths()
 
-    assert result == GlobalPaths(tmp_path / "c" / "CLAUDE.md", tmp_path / "x" / "AGENTS.md")
+    assert result == GlobalPaths(
+        tmp_path / "c" / "CLAUDE.md",
+        tmp_path / "x" / "AGENTS.md",
+        tmp_path / "g" / "AGENTS.md",
+    )
+
+
+def test_default_paths_leave_antigravity_out_when_its_settings_folder_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setenv("CLAUDE_HOME", str(tmp_path / "c"))
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "x"))
+    monkeypatch.setenv("ANTIGRAVITY_CONFIG_DIR", str(tmp_path / "not-installed"))
+
+    result = gf.default_global_paths()
+
+    assert result.antigravity_agents_md is None
+    assert result.files() == [tmp_path / "c" / "CLAUDE.md", tmp_path / "x" / "AGENTS.md"]
+
+
+def test_antigravity_gets_the_same_text_as_the_other_tools(tmp_path: Path, paths: GlobalPaths) -> None:
+    antigravity_md = tmp_path / "home" / ".gemini" / "config" / "AGENTS.md"
+    with_antigravity = GlobalPaths(paths.claude_md, paths.codex_agents_md, antigravity_md)
+
+    lines, _ = gf.sync_global(make_global(tmp_path, style=STYLE), with_antigravity, dry_run=False)
+
+    assert f"{antigravity_md}: written" in lines
+    assert antigravity_md.read_text() == paths.codex_agents_md.read_text()
+    assert antigravity_md.read_text().endswith(f"\n\n{RULES}\n\n{STYLE}\n")
+
+
+def test_no_antigravity_path_writes_no_third_file(tmp_path: Path, paths: GlobalPaths) -> None:
+    lines, _ = gf.sync_global(make_global(tmp_path), paths, dry_run=False)
+
+    assert lines == [f"{paths.claude_md}: written", f"{paths.codex_agents_md}: written"]
+    assert not (tmp_path / "home" / ".gemini").exists()
+
+
+def test_size_warnings_flag_a_file_past_antigravitys_limit(tmp_path: Path, paths: GlobalPaths) -> None:
+    antigravity_md = tmp_path / "home" / ".gemini" / "config" / "AGENTS.md"
+    with_antigravity = GlobalPaths(paths.claude_md, paths.codex_agents_md, antigravity_md)
+    rules = "\n".join(f"- Rule number {index} " + "x" * 200 for index in range(120))
+    files, _ = gf.build_files(make_global(tmp_path, rules=rules), with_antigravity)
+
+    warnings = gf.size_warnings(files, with_antigravity)
+
+    assert any("Antigravity reads only the first 24,000" in warning for warning in warnings)
+    assert not any("Codex reads only the first" in warning for warning in warnings)
 
 
 def test_check_global_reports_missing_files(tmp_path: Path, paths: GlobalPaths) -> None:

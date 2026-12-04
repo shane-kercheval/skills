@@ -698,6 +698,37 @@ def test_manual_skills_includes_skills_another_repo_put_in_the_tools_folder(
     ]
 
 
+def test_global_sections_give_antigravitys_file_the_codex_section(
+    tmp_path: Path,
+    source: Path,
+    targets: list[Target],
+) -> None:
+    skills = [
+        write_described_skill(source, "alpha", short="Reviewing a diff.", manual=True),
+        Skill("claude-only", write_skill(source, "claude-only", f"name: claude-only\ndescription: {VALID_DESCRIPTION}\n{MANUAL}")),
+    ]
+    paths = cli.GlobalPaths(tmp_path / "CLAUDE.md", tmp_path / "AGENTS.md", tmp_path / "antigravity" / "AGENTS.md")
+
+    sections = cli.global_sections(targets, skills, paths)
+
+    assert set(sections) == set(paths.files())
+    assert sections[paths.antigravity_agents_md] == sections[paths.codex_agents_md]
+    assert f"under `{targets[1].root}/`" in sections[paths.antigravity_agents_md]
+    assert "claude-only" in sections[paths.claude_md]
+    assert "claude-only" not in sections[paths.antigravity_agents_md]
+
+
+def test_global_sections_leave_antigravity_out_when_it_has_no_file(
+    tmp_path: Path,
+    source: Path,
+    targets: list[Target],
+) -> None:
+    skills = [write_described_skill(source, "alpha", short="Reviewing a diff.", manual=True)]
+    paths = cli.GlobalPaths(tmp_path / "CLAUDE.md", tmp_path / "AGENTS.md")
+
+    assert set(cli.global_sections(targets, skills, paths)) == {paths.claude_md, paths.codex_agents_md}
+
+
 def test_manual_skills_section_names_the_tools_folder_and_lists_each_skill(targets: list[Target]) -> None:
     claude = targets[0]
 
@@ -779,6 +810,7 @@ def test_main_sync_fails_when_global_rules_are_missing(
     monkeypatch.setenv("CODEX_SKILLS_DIR", str(targets[1].root))
     monkeypatch.setenv("CLAUDE_HOME", str(tmp_path / "claude"))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
+    monkeypatch.setenv("ANTIGRAVITY_CONFIG_DIR", str(tmp_path / "antigravity"))
     global_dir = tmp_path / "global"
     global_dir.mkdir()
     monkeypatch.setattr(cli, "GLOBAL_DIR", global_dir)
@@ -798,6 +830,8 @@ def test_main_sync_ends_each_global_file_with_that_tools_run_by_name_skills(
     monkeypatch.setenv("CODEX_SKILLS_DIR", str(targets[1].root))
     monkeypatch.setenv("CLAUDE_HOME", str(tmp_path / "claude"))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
+    monkeypatch.setenv("ANTIGRAVITY_CONFIG_DIR", str(tmp_path / "antigravity"))
+    (tmp_path / "antigravity").mkdir()
     monkeypatch.setattr(cli, "default_hook_files", list)
     global_dir = tmp_path / "global"
     global_dir.mkdir()
@@ -816,6 +850,7 @@ def test_main_sync_ends_each_global_file_with_that_tools_run_by_name_skills(
     assert claude_md.endswith("\n\n- `alpha`: Reviewing a diff.\n")
     assert f"under `{targets[0].root}/`" in claude_md
     assert f"under `{targets[1].root}/`" in agents_md
+    assert (tmp_path / "antigravity" / "AGENTS.md").read_text() == agents_md
     assert "beta" not in claude_md
     assert "(global/rules.md and the installed skills)" in claude_md
     assert (tmp_path / "claude" / "CLAUDE.md").read_text() == claude_md

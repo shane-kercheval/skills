@@ -1,6 +1,6 @@
 # skills
 
-My agent skills and global instructions for Claude Code and Codex, kept in one place and synced to every machine with `make sync`.
+My agent skills and global instructions for Claude Code, Codex, and Antigravity, kept in one place and synced to every machine with `make sync`.
 
 ## Quickstart on a new machine
 
@@ -18,16 +18,16 @@ make sync           # links the skills, writes the global files, installs the ho
 
 ## What `make sync` sets up
 
-| What | Source in this repo | Claude Code reads | Codex reads |
-|---|---|---|---|
-| Skills | `skills/<name>/` | `~/.claude/skills/<name>` (symlink) | `~/.agents/skills/<name>` (symlink) |
-| Working rules, then any other repo's rules named in `local.mk`, then writing and communication style | `global/rules.md`, then each `GLOBAL_EXTRA` file, then `global/style.md` | `~/.claude/CLAUDE.md` (copy) | `~/.codex/AGENTS.md` (copy) |
-| The list of skills that run only by name | `metadata.short-description` in each installed skill's `SKILL.md` | The end of `~/.claude/CLAUDE.md` | The end of `~/.codex/AGENTS.md` |
-| Hooks | `hooks/session_context.py` | `hooks` in `~/.claude/settings.json` | `~/.codex/hooks.json` |
+| What | Source in this repo | Claude Code reads | Codex reads | Antigravity reads |
+|---|---|---|---|---|
+| Skills | `skills/<name>/` | `~/.claude/skills/<name>` (symlink) | `~/.agents/skills/<name>` (symlink) | `~/.agents/skills/<name>`, the folder Codex reads |
+| Working rules, then any other repo's rules named in `local.mk`, then writing and communication style | `global/rules.md`, then each `GLOBAL_EXTRA` file, then `global/style.md` | `~/.claude/CLAUDE.md` (copy) | `~/.codex/AGENTS.md` (copy) | `~/.gemini/config/AGENTS.md` (copy) |
+| The list of skills that run only by name | `metadata.short-description` in each installed skill's `SKILL.md` | The end of `~/.claude/CLAUDE.md` | The end of `~/.codex/AGENTS.md` | The end of `~/.gemini/config/AGENTS.md`, with the same list as Codex |
+| Hooks | `hooks/session_context.py` | `hooks` in `~/.claude/settings.json` | `~/.codex/hooks.json` | Nothing: sync installs no hooks for Antigravity |
 
-Both tools get the same rules and style and load them in every session. There's nothing to select or switch.
+All three tools get the same rules and style and load them in every session. There's nothing to select or switch. `make sync` writes Antigravity's file only if `~/.gemini/config/` exists. Antigravity keeps its global settings in that folder, so a machine without Antigravity gets no file for it.
 
-The hooks add two things the global text can't:
+In Claude Code and Codex, the hooks add two things the global text can't:
 
 - **The time on every message.** Neither tool tells the agent when a message was sent, so it can't tell that hours or days passed. The hook adds a line like "User message sent Mon 2026-09-28 21:40 PDT" to each of your messages, and the style tells the agent to re-introduce earlier context after a long gap.
 - **The style again after compaction.** When a long session is summarized to free space, the hook adds `global/style.md` back in with a note to follow it. For drift before that, invoke `my-unslop` with no text: it rereads the writing rules and rewrites its last reply.
@@ -147,11 +147,11 @@ make sync
 
 The folder can have any name and location, for example `~/repos/skills-personal` where `skills` is taken. `make sync` links to wherever the repo is.
 
-If the machine already has a `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md` that sync didn't write, `make sync` saves a timestamped backup (for example `CLAUDE.md.bak-20260924-094233`) and replaces it. Run `make check-global` first to see the file, and move anything worth keeping into `global/rules.md`.
+If the machine already has a `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, or `~/.gemini/config/AGENTS.md` that sync didn't write, `make sync` saves a timestamped backup (for example `CLAUDE.md.bak-20260924-094233`) and replaces it. Run `make check-global` first to see the file, and move anything worth keeping into `global/rules.md`.
 
 Codex runs a new or changed hook only after you approve it. After the first `make sync`, and after any change to the hook commands, run `codex` and open `/hooks` to approve them. Claude Code runs them right away.
 
-On a work machine, copy `local.mk.example` to `local.mk` and set two things there. `EXTRA_SOURCES` adds another repo's skill folders. `GLOBAL_EXTRA` names another repo's rules file, such as `~/repos/work-skills/global/rules.md`, and `make sync` puts its text into both global files after `global/rules.md`. That repo's own sync must not write to the global files, because this sync replaces them whole.
+On a work machine, copy `local.mk.example` to `local.mk` and set two things there. `EXTRA_SOURCES` adds another repo's skill folders. `GLOBAL_EXTRA` names another repo's rules file, such as `~/repos/work-skills/global/rules.md`, and `make sync` puts its text into every global file after `global/rules.md`. That repo's own sync must not write to the global files, because this sync replaces them whole.
 
 When the orchestrator posts a pull request review for you, it signs the review with the name of the GitHub account `gh` is signed in to. To sign with a different name, set `REVIEWER_NAME` in your shell profile, for example `export REVIEWER_NAME=Shane` in `~/.zshrc`.
 
@@ -181,7 +181,7 @@ What needs `make sync`:
 Symlinks are simpler, and skills work fine as symlinks in both tools. The global files can't be:
 
 - Claude Code skips a symlinked `~/.claude/CLAUDE.md` in Cowork sessions. Its memory docs say so.
-- Codex has no way to import one file into another, so its only global file, `~/.codex/AGENTS.md`, has to hold the rules and the style together. `make sync` assembles it, and writes the same text to `~/.claude/CLAUDE.md`.
+- Codex has no way to import one file into another, so its only global file, `~/.codex/AGENTS.md`, has to hold the rules and the style together. `make sync` assembles it, and writes the same text to `~/.claude/CLAUDE.md` and to Antigravity's `~/.gemini/config/AGENTS.md`.
 
 Each generated file starts with an HTML comment naming its source and a hash of its contents. Claude Code strips that comment before the model sees it. The hash lets `make sync` tell a file it wrote and nobody touched from one that changed since: a hand edit, or a line added by Claude Code's memory commands. Sync always writes the file. When it had changed, sync saves a timestamped backup first, prints the diff (lines starting with `-` are gone from the file), and asks whether to delete the backup. Run without a terminal, as when an agent runs it, sync keeps the backup and prints a note telling the agent to report the diff and backup to you.
 

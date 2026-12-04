@@ -725,12 +725,16 @@ def manual_skills_section(target: Target, listed: list[ListedSkill]) -> str:
 
 def global_sections(targets: list[Target], skills: list[Skill], paths: GlobalPaths) -> dict[Path, str]:
     """Return each tool's own section for its global file, keyed by that file's path."""
-    files = {"claude": paths.claude_md, "codex": paths.codex_agents_md}
-    return {
-        files[target.tool]: manual_skills_section(target, manual_skills(target, skills))
-        for target in targets
-        if target.tool in files
-    }
+    files = {"claude": [paths.claude_md], "codex": [paths.codex_agents_md]}
+    if paths.antigravity_agents_md is not None:
+        # Antigravity reads skills from Codex's folder, so its file ends with Codex's section.
+        files["codex"].append(paths.antigravity_agents_md)
+    sections: dict[Path, str] = {}
+    for target in targets:
+        section = manual_skills_section(target, manual_skills(target, skills))
+        for path in files.get(target.tool, []):
+            sections[path] = section
+    return sections
 
 
 def listing_report(results: list[ValidationResult]) -> tuple[int, int, bool]:

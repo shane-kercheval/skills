@@ -1,11 +1,11 @@
 """
 Generate the tools' global instruction files from the repo's global/ folder.
 
-Both tools get the same text: global/rules.md, then global/style.md. A tool's file can end with
-a section of its own, which skills.py uses for the list of skills that run only by name. The files
-are written as copies, not symlinks. Claude Code skips a symlinked ~/.claude/CLAUDE.md in Cowork sessions, and
-Codex has no way to import one file into another, so each tool's single global file has to hold
-the rules and the style together.
+Claude Code, Codex, and Antigravity get the same text: global/rules.md, then global/style.md. A
+tool's file can end with a section of its own, which skills.py uses for the list of skills that run
+only by name. The files are written as copies, not symlinks. Claude Code skips a symlinked
+~/.claude/CLAUDE.md in Cowork sessions, and Codex has no way to import one file into another, so
+each tool's single global file has to hold the rules and the style together.
 
 Another repo's rules (for example a work repo on a work machine) are included by naming the file in
 GLOBAL_EXTRA in local.mk, not appended by that repo, so the two syncs never overwrite each other.
@@ -40,14 +40,27 @@ SECTION_SOURCE = "the installed skills"
 CODEX_MAX_BYTES = 32 * 1024
 # Claude Code's memory docs target under 200 lines per CLAUDE.md for adherence.
 CLAUDE_MD_MAX_LINES = 200
+# Antigravity cuts a rule file off at 24,000 bytes, on a line boundary.
+ANTIGRAVITY_MAX_BYTES = 24_000
 
 
 @dataclass(frozen=True)
 class GlobalPaths:
-    """Where each tool reads its global instructions."""
+    """
+    Where each tool reads its global instructions. `antigravity_agents_md` is None on a machine
+    that has no Antigravity settings folder, and sync writes no file for it there.
+    """
 
     claude_md: Path
     codex_agents_md: Path
+    antigravity_agents_md: Path | None = None
+
+    def files(self) -> list[Path]:
+        """Return the global files to generate on this machine."""
+        paths = [self.claude_md, self.codex_agents_md]
+        if self.antigravity_agents_md is not None:
+            paths.append(self.antigravity_agents_md)
+        return paths
 
 
 @dataclass(frozen=True)
@@ -60,12 +73,17 @@ class GeneratedFile:
 
 
 def default_global_paths() -> GlobalPaths:
-    """Return the tools' global file locations, honoring CLAUDE_HOME and CODEX_HOME."""
+    """
+    Return the tools' global file locations, honoring CLAUDE_HOME, CODEX_HOME, and
+    ANTIGRAVITY_CONFIG_DIR. Antigravity's file is included only if its settings folder exists.
+    """
     claude_home = Path(os.environ.get("CLAUDE_HOME", "~/.claude")).expanduser()
     codex_home = Path(os.environ.get("CODEX_HOME", "~/.codex")).expanduser()
+    antigravity_config = Path(os.environ.get("ANTIGRAVITY_CONFIG_DIR", "~/.gemini/config")).expanduser()
     return GlobalPaths(
         claude_md=claude_home / "CLAUDE.md",
         codex_agents_md=codex_home / "AGENTS.md",
+        antigravity_agents_md=antigravity_config / "AGENTS.md" if antigravity_config.is_dir() else None,
     )
 
 
@@ -103,7 +121,7 @@ def build_files(
             parts.append(style)
             sources.append("global/style.md")
     files: list[GeneratedFile] = []
-    for path in (paths.claude_md, paths.codex_agents_md):
+    for path in paths.files():
         section = (sections or {}).get(path, "").strip("\n")
         file_parts = [*parts, section] if section else parts
         file_sources = [*sources, SECTION_SOURCE] if section else sources
@@ -220,6 +238,11 @@ def size_warnings(files: list[GeneratedFile], paths: GlobalPaths) -> list[str]:
             warnings.append(
                 f"{file.path} would be {len(text.splitlines())} lines. Claude Code's docs target "
                 f"under {CLAUDE_MD_MAX_LINES} for adherence",
+            )
+        if file.path == paths.antigravity_agents_md and len(text.encode()) > ANTIGRAVITY_MAX_BYTES:
+            warnings.append(
+                f"{file.path} would be {len(text.encode()):,} bytes. Antigravity reads only the first "
+                f"{ANTIGRAVITY_MAX_BYTES:,}",
             )
     return warnings
 

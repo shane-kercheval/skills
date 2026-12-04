@@ -3,8 +3,8 @@
 # EXTRA_SOURCES adds skill folders. Each holds skill directories, like ./skills does. Skill names
 # must be unique across folders.
 #
-# GLOBAL_EXTRA names other repos' rules files. make sync puts each one's text into ~/.claude/CLAUDE.md
-# and ~/.codex/AGENTS.md, after global/rules.md and before global/style.md. The other repo's own sync
+# GLOBAL_EXTRA names other repos' rules files. make sync puts each one's text into every
+# global file, after global/rules.md and before global/style.md. The other repo's own sync
 # must not write those files.
 #
 # Example for a work machine that also uses a separate work skills repo:
