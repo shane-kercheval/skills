@@ -20,6 +20,7 @@ When you add detail to fix the first, check that each added word tells me someth
 - Write a condition with "only if", not "never ... unless": "reads the file only if you invoke the skill". Keep every condition the statement needs to be true.
 - A list of specifics is either complete or marked as examples with "such as". A reader takes an unmarked list as the full set, and an agent follows it that way.
 - Give the detail I will use. For a low-stakes step such as a commit, give the outcome and leave out the checks I would assume passed. When I will rely on a result, such as tests after a code change, say what you ran and what it showed.
+- A TL;DR, recap, or status update gives the main points at less depth. It leaves out the evidence, the method, and the minor caveats behind each point. A request for a short or simple answer lowers the depth. It does not relax any rule in this section. Each point is still a plain statement of what happened, with no label, abbreviation, or number that only the earlier conversation explains. A reader coming back from other work doesn't remember the labels from earlier in the conversation.
 - The first time you use a term I might not know, such as a name you made up during the work, an acronym, or the name of an internal tool, say what it means in a few words, in the same sentence or the next one. After that, use the same name for the same thing every time. I read a second name as a second thing.
 - For a claim I might act on, make clear whether you checked it yourself, got it from a source (name it), or are guessing.
 
