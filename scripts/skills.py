@@ -7,7 +7,7 @@ the tools' global instruction files from global/ (see global_files.py), and inst
 hooks/ (see hook_config.py).
 
 Two texts are generated from each skill's `metadata`: the Skills table in README.md, and the list
-of skills that run only by name at the end of each global file.
+of invoke-only skills at the end of each global file.
 
 The script only ever creates, replaces, or removes symlinks that point into a source folder. It
 never deletes a real directory. `adopt` moves a real directory into the repo and links it back.
@@ -55,7 +55,7 @@ SHORT_DESCRIPTION_KEY = "short-description"
 EXAMPLE_KEY = "example"
 # The list of run-by-name skills loads in every session, so each line has to stay short.
 MAX_SHORT_DESCRIPTION_CHARS = 200
-MANUAL_SKILLS_HEADING = "## Skills that run only by name"
+MANUAL_SKILLS_HEADING = "## Invoke-only skills"
 
 # Hard limits from the Agent Skills spec (https://agentskills.io/specification).
 MAX_NAME_CHARS = 64
@@ -669,7 +669,7 @@ def cmd_readme(skills: list[Skill], readme_path: Path, repo_root: Path) -> int:
 
 @dataclass(frozen=True)
 class ListedSkill:
-    """A skill that runs only by name, with the line the global file shows for it."""
+    """An invoke-only skill, with the line the global file shows for it."""
 
     name: str
     summary: str
@@ -685,7 +685,7 @@ def is_manual_for(tool: str, skill_dir: Path, frontmatter: dict[str, object]) ->
 
 def manual_skills(target: Target, skills: list[Skill]) -> list[ListedSkill]:
     """
-    Return the skills that run only by name in the target's tool once a sync has linked `skills`:
+    Return the invoke-only skills in the target's tool once a sync has linked `skills`:
     those skills, plus any skill another repo put in the tool's folder.
     """
     folders = {skill.name: skill.path for skill in skills}
@@ -707,7 +707,7 @@ def manual_skills(target: Target, skills: list[Skill]) -> list[ListedSkill]:
 def manual_skills_section(target: Target, listed: list[ListedSkill]) -> str:
     """
     Return the section that ends a tool's global file: what the agent does with skills it can't
-    load itself, then one line per skill. Empty when no skill runs only by name.
+    load itself, then one line per skill. Empty when no skill is invoke-only.
     """
     if not listed:
         return ""

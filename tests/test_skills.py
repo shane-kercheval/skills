@@ -734,7 +734,7 @@ def test_manual_skills_section_names_the_tools_folder_and_lists_each_skill(targe
 
     section = cli.manual_skills_section(claude, [cli.ListedSkill("alpha", "Reviewing a diff.")])
 
-    assert section.startswith("## Skills that run only by name\n\nThe skills below load only when I type")
+    assert section.startswith("## Invoke-only skills\n\nThe skills below load only when I type")
     assert f"When I ask for one by name, read `SKILL.md` in the skill's folder under `{claude.root}/`" in section
     assert "When I ask what skills I have, or which would fit a task, answer from this list." in section
     assert section.endswith("\n\n- `alpha`: Reviewing a diff.")

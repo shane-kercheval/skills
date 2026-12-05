@@ -2,8 +2,8 @@
 Generate the tools' global instruction files from the repo's global/ folder.
 
 Claude Code, Codex, and Antigravity get the same text: global/rules.md, then global/style.md. A
-tool's file can end with a section of its own, which skills.py uses for the list of skills that run
-only by name. The files are written as copies, not symlinks. Claude Code skips a symlinked
+tool's file can end with a section of its own, which skills.py uses for the list of invoke-only
+skills. The files are written as copies, not symlinks. Claude Code skips a symlinked
 ~/.claude/CLAUDE.md in Cowork sessions, and Codex has no way to import one file into another, so
 each tool's single global file has to hold the rules and the style together.
 

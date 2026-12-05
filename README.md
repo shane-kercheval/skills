@@ -22,7 +22,7 @@ make sync           # links the skills, writes the global files, installs the ho
 |---|---|---|---|---|
 | Skills | `skills/<name>/` | `~/.claude/skills/<name>` (symlink) | `~/.agents/skills/<name>` (symlink) | `~/.agents/skills/<name>`, the folder Codex reads |
 | Working rules, then any other repo's rules named in `local.mk`, then writing and communication style | `global/rules.md`, then each `GLOBAL_EXTRA` file, then `global/style.md` | `~/.claude/CLAUDE.md` (copy) | `~/.codex/AGENTS.md` (copy) | `~/.gemini/config/AGENTS.md` (copy) |
-| The list of skills that run only by name | `metadata.short-description` in each installed skill's `SKILL.md` | The end of `~/.claude/CLAUDE.md` | The end of `~/.codex/AGENTS.md` | The end of `~/.gemini/config/AGENTS.md`, with the same list as Codex |
+| The list of manual skills | `metadata.short-description` in each installed skill's `SKILL.md` | The end of `~/.claude/CLAUDE.md` | The end of `~/.codex/AGENTS.md` | The end of `~/.gemini/config/AGENTS.md`, with the same list as Codex |
 | Hooks | `hooks/session_context.py` | `hooks` in `~/.claude/settings.json` | `~/.codex/hooks.json` | Nothing: sync installs no hooks for Antigravity |
 
 All three tools get the same rules and style and load them in every session. There's nothing to select or switch. `make sync` writes Antigravity's file only if `~/.gemini/config/` exists. Antigravity keeps its global settings in that folder, so a machine without Antigravity gets no file for it.
