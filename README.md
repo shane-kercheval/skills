@@ -36,7 +36,7 @@ In Claude Code and Codex, the hooks add two things the global text can't:
 
 **Automatic** skills load on their own when a request matches; you can also invoke them by name. **Manual** skills run only when you invoke them: `/name` in Claude Code, `$name` in Codex.
 
-An agent can't load a manual skill itself, and the tools don't show it the manual skills. So each tool's global file ends with a list of them, one line per skill from the "Use it when" column below. When your request is for the thing a manual skill does, such as a review, the agent names the skill and asks whether to use it. Ask "what skills do I have?" to see the list in a session.
+An agent can't load a manual skill itself, and the tools don't show it the manual skills. So each tool's global file ends with a list of them, one line per skill from the "Use it when" column below. The agent doesn't suggest a manual skill unasked. Ask "what skills do I have?" or "which skills fit this?" to get an answer from the list.
 
 The table is generated. To change a row, edit `metadata.short-description` or `metadata.example` in the skill's `SKILL.md` and run `make readme`.
 

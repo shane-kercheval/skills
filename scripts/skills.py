@@ -712,12 +712,10 @@ def manual_skills_section(target: Target, listed: list[ListedSkill]) -> str:
     if not listed:
         return ""
     instruction = (
-        "The skills below load only when I type their name, so you can't load them yourself. When my "
-        "request is for the thing one of them does, such as a review, a plan, or a design, say so "
-        "before you start: name the skill and ask whether to use it. If I say yes, read `SKILL.md` in "
-        f"the skill's folder under `{display_path(target.root)}/` and follow it. Don't suggest a skill "
-        "for work that is already under way, and don't repeat a suggestion I didn't take. When I ask "
-        "what skills I have, show this list."
+        "The skills below load only when I type their name, so you can't load them yourself. When I "
+        "ask for one by name, read `SKILL.md` in the skill's folder under "
+        f"`{display_path(target.root)}/` and follow it. When I ask what skills I have, or which would "
+        "fit a task, answer from this list."
     )
     lines = [f"- `{skill.name}`: {skill.summary}" for skill in listed]
     return "\n".join([MANUAL_SKILLS_HEADING, "", instruction, "", *lines])
