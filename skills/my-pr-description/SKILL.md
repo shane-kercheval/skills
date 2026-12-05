@@ -20,7 +20,7 @@ Read the diff and the commits first. The diff is the PR or branch the user names
 
 ## Title
 
-The title is an imperative sentence that says specifically what the PR does, in plain words. It has to stand on its own in a list of PRs. "Retry failed webhook deliveries instead of dropping them" works. "Fix webhook bug" does not. Give the title separately from the body. If the user asks for only the title or only the body, give only that.
+The title is an imperative sentence that says specifically what the PR does. It has to stand on its own in a list of PRs. "Retry failed webhook deliveries instead of dropping them" works. "Fix webhook bug" does not. Give the title separately from the body. If the user asks for only the title or only the body, give only that.
 
 ## Body
 
@@ -52,7 +52,7 @@ Take screenshots and recordings once, when you write this description, not durin
 
 - The title says what the PR does. The body opens with what was wrong or missing, then what a person sees now.
 - Don't walk through the diff or paste the commit log. The diff shows how the code works. The Decisions section says why the change is shaped as it is.
-- Write for a reader who knows the product but was not in the conversation and hasn't read the issue. Use plain words. Define a project term in the sentence where it first appears, then use it. Say in a clause what each linked issue is about.
+- Write for a reader who knows the product but was not in the conversation and hasn't read the issue. Define a project term in the sentence where it first appears, then use it. Say in a clause what each linked issue is about.
 - Expand every ticket ID, milestone label, or codename the first time it appears. Link the issue the PR closes, the PR it reverts or depends on, and the plan item it implements.
 - Leave out speculation about future work, a list of every file, and any measurement other than the ones the change set out to move.
 - Follow the rules in [my-technical-writing](../my-technical-writing/SKILL.md) for every sentence.

@@ -93,6 +93,7 @@ Invoke-only needs both settings: `disable-model-invocation: true` in `SKILL.md` 
 
 - The whole `SKILL.md` loads when the skill is used. Keep it under 500 lines (Anthropic recommends under about 5,000 tokens).
 - Include only what the agent does not already know. Cut explanations of common concepts.
+- Don't restate sentence-level writing rules in a skill, such as which words to use or how long a sentence should be. They are in `global/style.md`, which every agent loads, and a second wording of a rule can conflict with the first. A skill says what its own kind of document needs, and says that the global rules apply.
 - Move long reference material into `references/`, scripts into `scripts/`, and templates into `assets/`. Link each file from `SKILL.md` with a relative path and say when to read it. Keep references one level deep.
 - Prefer a script over prose for anything that must be exact or repeatable.
 - Avoid facts that change (dates, versions, "the new API"), unless the skill says when they were checked.

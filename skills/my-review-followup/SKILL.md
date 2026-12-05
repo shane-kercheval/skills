@@ -21,7 +21,7 @@ If the user said what should be reviewed or where to focus, after the skill name
    - `my-review-code`: a code change.
    - `my-review-pre-pr`: a whole branch before a pull request.
 
-   If none fits, or the reviewer won't have these skills (a chat app, for example), say what kind of review you want in plain words instead.
+   If none fits, or the reviewer won't have these skills (a chat app, for example), describe the review you want instead.
 2. **What to read:** the exact files the reviewer needs for full context, each as an absolute path. The reviewer may run in another tool or folder, where a relative path points nowhere.
 3. **What changed since the last review,** if there was one: what changed and why, so the reviewer can check the fixes.
 4. **What's decided, and why.** Closed decisions the reviewer should not re-raise, each with a brief reason, so the reviewer understands why it was decided, not just that it was. Include findings from earlier reviews that were rejected, with the reason. Include tradeoffs that were accepted, so the reviewer doesn't rediscover and re-argue them.

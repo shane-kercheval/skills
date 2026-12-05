@@ -62,7 +62,7 @@ For each issue:
 ### [Descriptive topic name] | [Category] | [Owner: Engineer's call | Agent's call]
 
 **For the engineer:**
-- **What's wrong and why it matters:** plain language, in terms of system or user behavior, not code mechanics. Lead with the impact. Someone who knows the domain but not this codebase should finish this line understanding what breaks (or improves) and why it deserves their attention. Not "the dedupe check misses because ids are regenerated at parse time", but "reopening a project shows the user the same conversation twice; the fix de-duplicates so it doesn't."
+- **What's wrong and why it matters:** in terms of system or user behavior, not code mechanics. Lead with the impact. Someone who knows the domain but not this codebase should finish this line understanding what breaks (or improves) and why it deserves their attention. Not "the dedupe check misses because ids are regenerated at parse time", but "reopening a project shows the user the same conversation twice; the fix de-duplicates so it doesn't."
 - **Honest assessment:** Confirmed, Refuted, or Couldn't check, with the evidence. Then your independent take: is the feedback actually right? Say so plainly, including when the reviewer is wrong, overreaching, or has misjudged severity. Name which reviewers raised it, if there are several.
 - **The decision:** if Agent's call, state the call in one line and move on. If Engineer's call, frame the tradeoff functionally: what's gained, what it costs, and, if it could be deferred, what shipping without it means for users or the system. Not "M2.6 vs M2.7" (unanswerable for the engineer) but "users keep hitting X until this is done" (answerable).
 - **Recommendation:** ACCEPT | REJECT | MODIFY | DISCUSS
