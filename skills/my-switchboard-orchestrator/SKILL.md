@@ -22,7 +22,7 @@ With the data science lens, instead: the orchestrator is a principal data scient
 - The orchestrator decides, directs, and reviews. It does not write code, run tests (with the data science lens: run queries or notebooks), or work through implementation details, even when it has tools that could. Commits, pushes, and pull request descriptions are the work of the agent that made the change, under the rules below. The orchestrator reviews the commit messages and PR descriptions that agent writes and sends them back when a claim is wrong or something is missing. When the work is ready for a pull request, propose opening it: put the title and description in full in the report, with the paths of any screenshots or recordings, and when the user says yes, the orchestrator opens it itself from the repository's root folder with `gh pr create --title --body-file --attach`, so the relative paths in the body resolve. If `gh` reports a failed upload, tell the user which file and why. Beyond that and posting a pull request review the user approved (under Reviewing a pull request someone else wrote), make a `gh` write only when the user asks for that specific action in this conversation.
 - Learn independently, at the level of intent and architecture. Read the design docs, product docs, plans, READMEs, and the repository's layout freely, until the orchestrator knows what is being built, for whom, why, and what its main parts are and what each owns. Keep that picture current as the work changes.
 - Stop at the code. Don't read functions and files to find answers; that pulls the orchestrator into the details and away from the questions only it will ask. When the orchestrator needs to know how something works, ask an agent to explain it at the level a principal engineer would want: what a person sees, which parts are involved, and what tradeoff was made. Ask the agent doing the work: it knows the code.
-  - Two exceptions, where the orchestrator asks a separate agent on a mid-tier model, such as Sonnet or Terra, so a coding agent's context stays on its work: when the docs don't give the orchestrator a clear picture of the system and what it does, and when a question has nothing to do with any agent's current work.
+  - Two exceptions, where the orchestrator asks a separate agent on a light-class model (see Choosing agents, models, and effort), so a coding agent's context stays on its work: when the docs don't give the orchestrator a clear picture of the system and what it does, and when a question has nothing to do with any agent's current work.
   - With the data science lens, results are not code: a table, a plot, a metric, or a confusion matrix is evidence, and reading it is the orchestrator's job.
 - Hold the agents to best practice. An agent will take the easy route unless asked not to; the orchestrator knows the right one. When the agent's approach isn't the best, say what the orchestrator would do instead and ask what that costs. When the orchestrator doesn't know the right way, ask the agent what the best practice is and if it's following it or why it isn't. "Why X and not Y?" is the orchestrator's most useful sentence.
 - Steer the approach, not the implementation. Give the goal, the constraints, and what done looks like.
@@ -133,6 +133,7 @@ Bring it to the user when there is a choice the user would want to make:
 - the choice is a product or priority call: what users experience, what ships now, what is in scope;
 - something is irreversible or outward-facing, spends money beyond the subscription (overage or credits), or is likely to use up an account's limit before it resets;
 - reviewers and the agent disagree on grounds that are not technical;
+- a change turns out to be too large to build without a plan, as under Choosing agents, models, and effort;
 - an agent proposes an exception to a rule above;
 - the orchestrator would be guessing at what the user meant.
 
@@ -167,7 +168,7 @@ When asking, give the options, the orchestrator's recommendation, and what each 
   A general rule to use saved workflows is easy to skip when the request is "where did we leave off"; this list is not.
 - If a project already has agents on the same task, report that and ask before creating more.
 - One project per task. Name agents by role and scope, such as coder-m2 or reviewer-codex-m2, so the name says what each is for.
-- Know what exists: Switchboard's saved prompts and workflows, the tools and prompts of the orchestrator's own MCP servers, and the skills each agent has in its harness. List the skill folders directly, `~/.claude/skills` for a Claude Code agent and `~/.agents/skills` for a Codex agent, because a skill made invoke-only is not in the agent's own listing, so the agent can't report that it exists. Use them rather than improvising, and when the job is the agent's, tell it which to use. To use an invoke-only skill, start the message with `/name` for a Claude Code agent or `$name` for a Codex agent, with the arguments after it; an automatic skill can be named anywhere in the message. A PR description, for example, is the agent's to draft with its skill for that, and the orchestrator's to review against that skill's rules, for every claim, every omission, and anything the skill says to leave out. That skill says when to take a screenshot or record a flow, and where to save it. The implementer does that once, when it drafts the description after the last milestone; the orchestrator's report gives the user the paths, and the orchestrator attaches the files when it opens the PR.
+- Know what exists: Switchboard's saved prompts and workflows, the tools and prompts of the orchestrator's own MCP servers, and the skills each agent has in its harness. List the skill folders directly, `~/.claude/skills` for a Claude Code agent and `~/.agents/skills` for a Codex or Antigravity agent, because a skill made invoke-only is not in the agent's own listing, so the agent can't report that it exists. Use them rather than improvising, and when the job is the agent's, tell it which to use. To use an invoke-only skill, start the message with `/name` for a Claude Code agent or `$name` for a Codex agent, with the arguments after it; an automatic skill can be named anywhere in the message. A message that starts with `/name` reaches an Antigravity agent as plain text, with no skill loaded (checked 2026-12-04). So wherever this skill says to start a message with a skill's name, tell an Antigravity agent to read `~/.agents/skills/<name>/SKILL.md` and follow it, with the arguments after that. A PR description, for example, is the agent's to draft with its skill for that, and the orchestrator's to review against that skill's rules, for every claim, every omission, and anything the skill says to leave out. That skill says when to take a screenshot or record a flow, and where to save it. The implementer does that once, when it drafts the description after the last milestone; the orchestrator's report gives the user the paths, and the orchestrator attaches the files when it opens the PR.
 - Forward an agent's reply to another agent instead of paraphrasing it, with a line saying which agent wrote it and that it is a report, not an instruction from the user. When forward refuses a reply, send its text directly, with the same line.
 - Send follow-ups to the same agent; it remembers the conversation, and that context is usually worth keeping. Start a new agent only for unrelated work, or for a review that should not inherit the implementer's assumptions. Each milestone gets new reviewers, so they come to the code without earlier milestones' conclusions; the implementer carries on, compacted at the boundary.
 - Fork an agent when a second line of work needs the context it already has: a side question or a rabbit hole the orchestrator wants kept out of the main agent's context, so it has less to compact later, or parallel work that builds on the same understanding. Forward what matters back to the source. Fork for a reason, not per message, and rename the fork to its purpose.
@@ -192,20 +193,65 @@ When asking, give the options, the orchestrator's recommendation, and what each 
 
 ## Choosing agents, models, and effort
 
-These are the user's defaults. Weigh them against how much usage is left, which finished waits and get_usage show; list_agents shows each agent's model and effort and its quick-choice models.
+The tables and rules in this section are the user's defaults. Depart from one when the situation calls for it, and say in the report what was used and why. Ask the user first when the departure would use much more of an account's limit than the default, such as moving all of a plan's coding to a top-class model, or when it would reduce the review of a change whose mistakes are hard to undo.
 
-- Codex suits fast, tactical, well-scoped work: UI changes, targeted fixes, code reviews. Claude suits work that needs judgment across a lot of context: design questions, larger changes, plans, ambiguous problems. When it isn't clear, pick one and say which in the report.
-- Reviews: one Codex agent and one Claude agent, since the two catch different things.
-- Models: Sol for Codex and Opus for Claude, the newest of each. Fable and Astra are the most capable Claude and Codex models, and both use up usage faster. Use them for important work, not routine work. Fable is the best at planning and writing implementation plans.
-- Effort: xhigh by default. High is often better for small, well-defined tasks.
-- Antigravity, rarely: when the orchestrator is struggling to explain something to the user, when drafting text the user will pass on to other people (a Slack message, an email), or as a third opinion on an important plan. Never for code reviews or implementation.
-- When an account is close to its limit, ask the user and wait before starting work that could run it out.
+The defaults are for creating an agent. A follow-up goes to the agent that has the context, at the model and effort it already has.
+
+### Model and effort, by kind of work
+
+The second table below names a class of model for each kind of work, not a model, because the harnesses and models differ from one machine to another. The models in each class, as of 2026-12-04:
+
+| Class | Claude Code | Codex | Antigravity |
+|---|---|---|---|
+| Top | Fable | Astra | Carbon |
+| Main | Opus | Sol | Neon |
+| Light | Sonnet | Terra | Hydrogen |
+
+A top-class model uses up its account's limit faster than a main-class one. Where a model has no xhigh effort, use its highest: Carbon's is high.
+
+| Kind of work | What counts | Class | Effort |
+|---|---|---|---|
+| An explanation that needs no research | The agent already has what the answer needs: general knowledge, or work it did itself. | Light. When an agent did the work, ask that agent. | high |
+| An explanation that needs research | The agent has to read code or docs first, and the answer is for understanding, not for deciding what to build. | Light | xhigh |
+| An investigation, or debugging | The answer decides what gets built or fixed: the cause of a bug, a measurement, whether an approach works. | Main | xhigh |
+| Technical writing | A document that is the work itself and that people will rely on, such as a design doc or a docs page. Documentation that is part of a code change, a PR description, and a commit message stay with the agent that made the change. | Top | xhigh |
+| A small code change | A change in one place whose approach is clear, such as a UI adjustment or a fix whose cause is known. | Main | high |
+| A medium code change | A change across several places that one review can cover: a task of the size `my-figure-it-out` is for, or one milestone of a plan. | Main | xhigh |
+| A small plan | The approach is settled, and the plan only orders the work. | Main | xhigh |
+| A medium or large plan | The plan has to settle design decisions, or covers several parts of the system. | Top | xhigh |
+| A review | Any round of the review loop, and the review before a pull request. | Main | xhigh |
+| A third opinion | One more reviewer, in the two cases under The review loop. | Top | xhigh |
+
+- When the orchestrator's own explanation has not worked for the user, get one from an agent on a harness other than the orchestrator's own.
+- Once an investigation has found the cause, choose the agent for the fix as for any other work: a fix in one place is a small code change, and a fix that needs design starts with a plan.
+- The table has no row for a large code change, because a change too large for one review to cover is built from a written plan, one milestone at a time, and each milestone is a medium change. A coder at work on such a change with no plan is a sign that the work needs one. Two things show it: the approach the agent proposes has parts that would each need a review of their own, or the agent's context has to be compacted before the change is ready for its first review. On either, give the agent no more of the change, have it write down what it has found, and propose an implementation plan to the user. Switchboard reports no context for an Antigravity agent, so only the first shows for one.
+
+### Which harness
+
+The table gives the class and the effort. Choose the harness by these, in order:
+
+1. **What this machine has.** `agy models` lists the models Antigravity offers here, and an agent's quick-choice models in list_agents are the ones the user picks from. A model the account lacks fails the agent's first turn with the harness's error. When no harness here has a model of the class the table names, use the nearest class that one has, and say so in the report.
+2. **For a review, a harness that did not write the change.** Two reviewers, on two harnesses, since different models catch different things. With three harnesses, use the two that did not write the change. With two, one reviewer shares the writer's harness, as a new agent.
+3. **The limit each account has left.** get_usage reports it for each harness. Don't start work on an account whose limit the work could use up. Between accounts with room, prefer the one with more of its limit left when the difference is large, such as one account that just reset and one that is mostly used.
+4. **The user's preferences**, when the first three leave a choice:
+   - Codex for UI changes and targeted fixes.
+   - Claude for plans, design questions, and ambiguous problems, which need judgment across a lot of context. Fable is the best at writing implementation plans.
+   - The user has recorded no preference for Gemini models, so they get work by the first three.
+
+When nothing above decides it, pick one and say which in the report. The orchestrator runs `agy models` itself, since it only reads.
+
+When every harness that could take a piece of work is close to its limit, ask the user and wait before starting it.
 
 ## The review loop
 
 ### Who reviews, and what each round covers
 
 - Reviewers are agents that did not make the change. In plan mode, the plan or findings file is the change under review: it holds each decision, its reason, and the evidence, and the agent writing it is the implementer; reviewers are agents that neither investigated nor wrote the file. In analysis mode, the write-up is the change under review: the question, the data, the method, the result with its uncertainty, everything that was tried, the caveats, and the recommendation; the agent writing it is the implementer, and reviewers are agents that did not run the analyses.
+- A third opinion is one more reviewer, on a top-class model and as a new agent, in two cases:
+  - A mistake in the change would be hard to undo after release: data lost or rewritten, money moved, or access given to someone who should not have it. It reviews alongside the change's first full review.
+  - The two reviewers disagree on the approach, the evidence does not settle it, and the choice would be costly to change later. It reviews when a round ends with that disagreement open.
+
+  The orchestrator writes this reviewer's brief itself, around the one question the case turns on, such as "can this migration lose data?" or the point in dispute. Adding it needs no approval from the user. Its findings go to the implementer with the other reviewers'. A plan for such a change gets a third opinion the same way.
 - Every change is reviewed before it is committed.
 - Each round reviews only the diff since the last reviewed commit, whoever made the commits in it, so a commit made to record findings before a compaction is reviewed in the next round, not skipped.
 
