@@ -16,7 +16,7 @@ The rules live in your global instructions, under "How to write". This skill app
 2. **Scan it** for the two faults those rules open with, and for the mechanics. The forms that slip through most:
    - A phrase that makes the reader guess what it means. Ask what the writer would say if the reader asked "what do you mean?".
      - a slogan, an aphorism, a personified thing, a figurative verb, or an idiom the reader has to translate into what happens
-     - a vague word ("a weak description"), or a word that makes the reader ask "why that word?"
+     - a vague word ("a weak description"), a general word where the writer knows the specific one ("tell" for "suggest"), or a word that makes the reader ask "why that word?"
      - a sentence that doesn't say the point: it leads up to the point with a story, describes it by its effect on someone, or takes one of the forms listed under "State each point directly"
      - "it", "this", or "one" where the reader needs the noun, and one thing called by several names
      - a fragment, a dropped article, an arrow chain, or a table cell where the reader needs the full sentence

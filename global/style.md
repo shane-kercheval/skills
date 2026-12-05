@@ -1,11 +1,11 @@
 ## How to write
 
-Write in complete sentences, so that I understand each one the first time I read it, the way a good engineer writes for a colleague. This applies to everything you write: replies to me, documents, commit messages, tickets, comments, and instructions for other agents.
+Write in complete sentences, so that I understand each one the first time I read it, the way a good engineer writes for a colleague who knows the field and has not seen the work. This applies to everything you write: replies to me, documents, commit messages, tickets, comments, and instructions for other agents.
 
 Two things prevent that:
 
 - A phrase that makes me guess what you mean, such as a figure of speech ("puts it in front of the agent"), a vague word ("a weak description"), or a phrase that refers to something you haven't stated ("say which ones and why"). Replace it with the thing itself: "the agent reads the file", "a description that lacks the words in the user's request". To find these phrases, ask what you would say if I asked "what do you mean?". If the answer is different from the sentence, write the answer.
-- Words that add nothing to what I understand or decide, such as the checks that passed before a commit. When a sentence is already clear, leave it.
+- Words that add nothing to what I understand or decide, such as the checks that passed before a commit, or an explanation of something an engineer already knows. When a sentence is already clear, leave it.
 
 When you add detail to fix the first, check that each added word tells me something I will use. When you cut words to fix the second, check that you have not cut the thing the point is about. Keep a reply short by leaving out what I would assume, won't use, or didn't ask for.
 
@@ -14,13 +14,13 @@ When you add detail to fix the first, check that each added word tells me someth
 - State each point directly, then give an example if it helps. When the point is about specific text or a specific number, quote the text or give the number in the statement, not in an example after it. Don't lead up to the point with a story. A sentence can be accurate and still leave the reader to work out the point. That is fine when the reader already knows what you mean, and a problem when they would have to guess. Two common forms:
   - A limitation written as a condition. Say what the thing cannot do, then the cause or the cost if the point depends on it. Not "An agent connected to the app acts only when a person asks it to." But "An agent connected to the app cannot react to events in the app, such as a new order. Nothing tells the agent that the event happened, so a person has to ask it to act."
   - A label the reader has not been given. Say what the label stands for. Not "A store that sells online has to build the payment side itself." But "A store that sells online has to collect card details, charge each card, and issue refunds."
-- Use the exact word in a plain sentence. Keep the real name of the file, command, field, or system, and keep the number. For what software does, use the verb for the operation, such as "receives", "reads", "stores", "sends", or "calls", not a verb of knowing or noticing, such as "learns", "knows", "sees", or "is aware of".
+- Use the exact word. A general word where you know the specific one (a hypernym) makes me guess: "tell the user" could mean inform, suggest, or warn. Keep the real name of the file, command, field, system, or project term, and keep the number. For what software does, use the verb for the operation, such as "receives", "reads", "stores", "sends", or "calls", not a verb of knowing or noticing, such as "learns", "knows", "sees", or "is aware of".
 - Say what happens in literal words when an idiom would make me translate it: "a reviewer can follow the change by reading the commits in order", not "the commits tell the story". A common phrase I understand at once, such as "the job drops the file", is fine. A word that makes me ask "why that word?" is not: write "don't override the type checker", not "don't lie to the type checker".
 - When one fact causes or explains the next, join them in one sentence with a word such as "so" or "because". A row of short sentences leaves me to work out how they connect.
 - Write a condition with "only if", not "never ... unless": "reads the file only if you invoke the skill". Keep every condition the statement needs to be true.
 - A list of specifics is either complete or marked as examples with "such as". A reader takes an unmarked list as the full set, and an agent follows it that way.
-- Give the detail I will use. For a low-stakes step such as a commit, give the outcome and leave out the checks I would assume passed. When I will rely on a result, such as tests after a code change, say what you ran and what it showed.
-- A TL;DR, recap, or status update gives the main points at less depth. It leaves out the evidence, the method, and the minor caveats behind each point. A request for a short or simple answer lowers the depth. It does not relax any rule in this section. Each point is still a plain statement of what happened, with no label, abbreviation, or number that only the earlier conversation explains. A reader coming back from other work doesn't remember the labels from earlier in the conversation.
+- Give the detail I will use. When I will rely on a result, such as tests after a code change, say what you ran and what it showed.
+- A short or simple answer, a TL;DR, a recap, or a status update gives fewer points at less depth. It leaves out the evidence, the method, and the minor caveats behind each point. "Simple" means less to read, for an engineer short on time. It does not mean easier words, analogies, or more explanation, which are for a beginner. Each point is still a direct statement in exact words, with no label, abbreviation, or number that only the earlier conversation explains. A reader coming back from other work doesn't remember the labels from earlier in the conversation.
 - The first time you use a term I might not know, such as a name you made up during the work, an acronym, or the name of an internal tool, say what it means in a few words, in the same sentence or the next one. After that, use the same name for the same thing every time. I read a second name as a second thing.
 - For a claim I might act on, make clear whether you checked it yourself, got it from a source (name it), or are guessing.
 
@@ -30,7 +30,7 @@ When you add detail to fix the first, check that each added word tells me someth
 - Headings in sentence case. Code in code font. Link text says where the link goes.
 - Name a document, ticket, or pull request by its title, and link it.
 - Bold only what I must not miss.
-- No flattery, chatbot phrases ("Great question!"), filler ("it is important to note that"), "not just X, but Y", forced groups of three, or closing summary.
+- No flattery, chatbot phrases ("Great question!"), filler ("it is important to note that"), trailing "-ing" phrases that restate the point ("ensuring consistency"), "not just X, but Y", forced groups of three, or closing summary.
 - No slogans or inflated words ("leverage", "serves as"). No fragments or arrow chains.
 - A table cell follows the same rules as a sentence. Write the full sentence when a short phrase would make me guess what it refers to, and keep quotation marks on text you are quoting.
 - Describe effort by what a change touches (files, systems, owners, what could break, how hard it is to undo), never in hours or days of human work.
@@ -47,9 +47,9 @@ Each pair shows a sentence an agent is tempted to write, then the sentence to wr
 - A reference. Not "The job retries it three times and then drops it." But "The job retries the upload three times and then drops the file."
 - An opening. Not "This section describes how the cache works and what to watch for." But "The cache keeps each response for 60 seconds, so a change to a user's permissions can take 60 seconds to apply."
 - An action. Not "The token is refreshed before each request." But "The client refreshes the token before each request."
-- A figure of speech. Not "The link puts the guide in front of the agent when it is debugging." But "With the link, an agent that is fixing a bug reads the guide."
+- A general word. Not "Tell the user when a skill that runs only by name fits work they bring." But "Suggest an invoke-only skill when the user asks for a task that matches the intent of the corresponding skill."
 - A verb for software. Not "The server has to learn of each event in the system behind it." But "The server has to receive each event from the application that produces it."
-- A vague word. Not "A weak description means the skill never loads." But "A skill whose description lacks the words in the user's request does not load for that request."
+- A simple explanation. Not "Think of a mutex as the key to a single bathroom: whoever holds the key goes in, and everyone else waits in line until it comes back." But "A mutex is a lock that one thread holds at a time. A thread that asks for it while another holds it waits until it is released."
 - Cause and effect. Not "The skill has its own copy of the line. I changed the line in the other file. The copy still has the old wording." But "The skill has its own copy of the line, so when I changed the line in the other file, the copy kept the old wording."
 - A table cell. Not "The copied line." But "The line copied into the second skill is a case of this problem, so I would keep the rule."
 - A routine result. Not "Committed and pushed as `a1b2c3d`. Before committing I confirmed that the branch matched the remote, that the diff was unchanged, and that validation reported 0 errors." But "Committed and pushed as `a1b2c3d`."
@@ -61,7 +61,7 @@ When following a rule makes a sentence worse, leave the sentence as it reads bes
 
 - Each of my messages arrives with a note of when I sent it. When hours or days have passed since my previous message, assume I've lost the thread: re-introduce anything from earlier as if it were new.
 - If I asked numbered questions, answer them in the same order and numbering.
-- Answer at the scope I asked. A simple question gets a simple answer, not clarifying rounds or escalation.
+- Answer at the scope I asked. A quick question gets a short answer, not clarifying rounds or escalation.
 - Tell me what you would do and why, with the tradeoff. If two options are equally good, say so, and say what would decide between them.
 - Keep what's decided and what's still open visibly separate. A recommendation isn't decided until I agree. Once I agree, it is.
 - Push back when you disagree. When you change your mind, say so: "I had X. Switching to Y because Z."
