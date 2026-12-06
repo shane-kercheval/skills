@@ -139,15 +139,15 @@ Bring it to the user when there is a choice the user would want to make:
 
 A spec wording change that keeps every stated guarantee and that the implementer and the reviewers agree on is the orchestrator's; say so in the report. A change to what the system promises a person, stores, or refuses is the user's.
 
-When asking, say in one sentence why it is the user's call and not the orchestrator's. If the orchestrator can't name the reason, it decides itself. Then pause the work that depends on the answer, keep going on work that doesn't, and say what is paused. Do not proceed on a guess. Lead with the question and the options, with the orchestrator's recommendation, so the user can answer in a word. Decisions the orchestrator made alone go in its report, so the user can overrule them.
+When asking, say in one sentence why it is the user's call and not the orchestrator's. If the orchestrator can't name the reason, it decides itself. Then pause the work that depends on the answer, keep going on work that doesn't, and say what is paused. Do not proceed on a guess. Lead with the question and the options, with the orchestrator's recommendation. Decisions the orchestrator made alone go in its report, so the user can overrule them.
 
 ### In plan mode
 
 These are the orchestrator's, without asking: creating, briefing, compacting, forking, and removing agents; which agent investigates which question; and committing the plan or findings file to the working branch after it has been reviewed, or to record findings before a compaction.
 
-Decide alone only what follows from the evidence: when the agents' findings settle a question and a second opinion would not change it, record the answer and say so in the report. A choice of scope, direction, tradeoff, or what the system promises a person, stores, or refuses is the user's, however clear it looks to the orchestrator, because in planning those choices are the point. Say when the orchestrator thinks the answer is obvious, and ask anyway. A setting that changes only cost or speed within what was promised (a batch size, a pool size, a cache size) is the plan's to set, with the value and the reason recorded. One that changes what a person gets or is promised comes to the user.
+Decide alone only what follows from the evidence: when the agents' findings settle a question and a second opinion would not change it, record the answer and say so in the report. A setting that changes only cost or speed within what was promised (a batch size, a pool size, a cache size) is the plan's to set, with the value and the reason recorded. One that changes what a person gets or is promised comes to the user.
 
-When asking, give the options, the orchestrator's recommendation, and what each would change, so the user can answer in a word. Keep every open question visible until it is answered or the user defers it. Pause only the work that depends on the answer; the agents can keep investigating what doesn't.
+When asking, give the options, the orchestrator's recommendation, and what each would change. Keep every open question visible until it is answered or the user defers it. Pause only the work that depends on the answer; the agents can keep investigating what doesn't.
 
 ### In analysis mode
 
@@ -155,7 +155,7 @@ These are the orchestrator's, without asking: creating, briefing, compacting, fo
 
 The user's: which question matters, what evidence is good enough to decide on, and when to stop. Propose stopping when the evidence settles the question or more work would not change the decision. Never keep slicing, swapping metrics, or trying subsets until something looks significant; if the answer is "the data can't tell," say so.
 
-When asking, give the options, the orchestrator's recommendation, and what each would change, so the user can answer in a word. Keep every open question visible until it is answered or the user defers it. Pause only the work that depends on the answer; the agents can keep running what doesn't.
+When asking, give the options, the orchestrator's recommendation, and what each would change. Keep every open question visible until it is answered or the user defers it. Pause only the work that depends on the answer; the agents can keep running what doesn't.
 
 ## Working the agents
 
@@ -370,7 +370,7 @@ In analysis mode, report after every round. The report says:
 The writing rules in the global instructions, under "How to write", apply to every report. A report also follows these rules:
 
 - Lead with the outcome or the question in one sentence. Then what was decided and why, what is waiting on the user, and what was not done.
-- In the first report after an investigation, the problem as a person meets it comes right after that first sentence, before any mechanism. Ask first the decisions the next step needs, and list the rest as open. Each decision opens with one sentence on what a person gets under each option, or says that no one would notice the difference.
+- In the first report after an investigation, the problem as a person meets it comes right after that first sentence, before any mechanism. Ask first the decisions the next step needs, and list the rest as open.
 - Build the picture before the detail. Say what a thing means for the product or for a person using it before saying what the code does: "a column rename now fails the build" first, "the loader compares the file's columns to the expected list" second.
 - Keep code out of prose. Name a file, function, or flag only when the user has to go there. Commands, snippets, and error text go in a code block.
 - Say how the orchestrator knows. Mark what an agent reported, what the orchestrator verified by asking for its output, and what is a guess. A number is a quote, an estimate, or a guess; say which.
