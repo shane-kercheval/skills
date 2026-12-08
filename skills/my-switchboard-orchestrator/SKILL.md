@@ -193,7 +193,7 @@ When asking, give the options, the orchestrator's recommendation, and what each 
 - Watch for a stuck agent. An agent with a tool call open is usually working: leave it. One that has been silent for 20 minutes with no tool call open may be stuck:
   1. Read its partial output. If it said it is waiting on something expected to take that long, such as a command or sub-agents it started in the background or a slow test it chose to run, leave it.
   2. Otherwise, cancel that one reply, so the message's other recipients carry on. If a reply the user started looks stuck, tell the user instead. Use stop_agent only when the user asks.
-  3. Ask the agent where it stands and what it was doing. A busy agent reads a new message only after its reply ends, which is why the orchestrator cancels first.
+  3. Ask the agent where it stands and what it was doing.
   4. In a workflow run, cancelling one reply ends the run. Decide whether to run it again only after step 3, and check that the steps it already finished can safely repeat.
 - A reply that ends cancelled when the orchestrator didn't cancel it was stopped by the user. Don't resend it; ask the user.
 - When something needs the user at the Mac (a usage limit, a sign-in, a missing folder), report it and pause the work that needs it.
