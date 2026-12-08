@@ -82,7 +82,7 @@ Whether a particular handler masks a problem belongs to the per-change review. W
 
 ### Names and documentation
 
-- Do names still describe what things actually do? Names often drift during implementation.
+- Does each name still describe what the code it names does? Names often drift during implementation.
 - Are docstrings and comments still accurate, or left behind?
 - Is new public-facing surface documented to the standard the codebase uses?
 

@@ -40,7 +40,7 @@ When the explorers return, reconcile their findings. Merge overlaps, and resolve
 - **Overview.** One or two paragraphs: what this is, what it does, and why it exists. A reader who stops here should know whether to keep reading.
 - **Key concepts.** The types, services, or abstractions needed to follow the rest. Brief definitions only.
 - **How it works.** The longest section. What triggers it, what happens step by step, where data goes, and where the decisions are. Use prose, not pseudocode. Name the specific functions and files so the reader knows where to look. Include a code snippet only when it's essential. When several components talk to each other, or data changes shape through stages, add a diagram (Mermaid for structured flows, ASCII for simple relationships). Skip the diagram if the prose already makes the flow clear.
-- **Where things live.** A short map of the files and directories someone needs to start working here.
+- **Where the code lives.** A short map of the files and directories someone needs to start working here.
 - **Gotchas.** Surprising behavior, historical leftovers, and easy mistakes. Skip it if there's nothing worth calling out.
 
 Say plainly what you couldn't trace or aren't sure of. Don't paper over gaps.

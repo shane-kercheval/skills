@@ -32,7 +32,7 @@ Drop a lesson that only concerns a skill the session neither used nor should hav
 
 ## What to skip
 
-- Trivial things: typos, retries, routine setup.
+- Trivial lessons: typos, retries, routine setup.
 - Anything the skill the agent followed already says clearly.
 - Details that will go stale: specific commit hashes, current file paths, version numbers, exact counts. Keep the principle behind them.
 

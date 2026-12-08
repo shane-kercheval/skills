@@ -41,7 +41,7 @@ The execution flow, step by step. For each step: the function that runs, its fil
 ### Boundaries
 Where your slice connects to other parts of the codebase: its inputs and outputs.
 
-### Non-obvious things
+### Gotchas
 Anything surprising, historically motivated, or easy to get wrong.
 
 ### Files read

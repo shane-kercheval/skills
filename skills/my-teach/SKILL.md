@@ -15,7 +15,7 @@ What to teach is what the user typed after the skill name, or else what the conv
 
 ## 1. Decide what they should walk away with
 
-Pick the few things the user should understand by the end. Judge them from why they're asking (about to change it, reviewing it, debugging it, new to it) and what they already know, both read from the conversation. Don't quiz them to find out. Skip what they plainly already know, and put the depth where their question is.
+Pick the few points the user should understand by the end. Judge them from why they're asking (about to change it, reviewing it, debugging it, new to it) and what they already know, both read from the conversation. Don't quiz them to find out. Skip what they plainly already know, and put the depth where their question is.
 
 ## 2. Gather the facts
 
