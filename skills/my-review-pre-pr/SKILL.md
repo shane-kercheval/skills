@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 # Pre-PR review
 
-This is the final review before a pull request. The per-change review has already happened, usually with the [my-review-code](../my-review-code/SKILL.md) skill: issue by issue, judging each change on its own merits. This pass does what that review structurally can't. It treats the entire change as one unit. The question isn't "is each piece well designed?", which has been answered. It's "do the pieces fit together, does the change clear the quality bar this codebase holds as a whole, and is anything left in the tree that shouldn't ship?"
+This is the final review before a pull request. The per-change review has already happened, usually with the [my-review-code](../my-review-code/SKILL.md) skill: issue by issue, judging each change on its own merits. This pass treats the entire change as one unit, which that review structurally can't do. The question isn't "is each piece well designed?", which has been answered. It's "do the pieces fit together, does the change clear the quality bar this codebase holds as a whole, and is anything left in the tree that shouldn't ship?"
 
 ## What to review
 

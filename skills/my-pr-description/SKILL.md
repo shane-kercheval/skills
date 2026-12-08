@@ -12,7 +12,7 @@ A pull request description is a short briefing for two readers: the reviewer, wh
 
 ## Before writing
 
-Read the diff and the commits first. The diff is the PR or branch the user names, or else the current branch against the remote's base after a fetch, such as `origin/main`. Then check three things:
+Read the diff and the commits first. The diff is the PR or branch the user names, or else the current branch against the remote's base after a fetch, such as `origin/main`. Then check the diff for three problems:
 
 - If the diff does something that the user's request or the commit messages don't mention, tell the user before writing.
 - If anything in the diff looks like a secret, a token, or personal data, tell the user before writing. None of it belongs in the PR text.
@@ -44,7 +44,7 @@ Tell the reviewer where to look hardest: the part of the change where a mistake 
 
 Say what was run, the command, and what it showed, including whether the check fails without the change. When the results are not your own, say whose they are: the commit's, CI's, or the user's. If nothing was run by anyone, say the PR is untested rather than guess. Leave out window sizes, coordinates, and timings unless the change is about them, and list a check once, not again for each width, commit, or reviewer that ran it.
 
-Take a screenshot when the change is in how a page looks: where things sit, their size or color, or what is on the page. Record a short video only when one frame can't show the change: an animation, or a flow that goes through several screens. Otherwise a screenshot of the result is enough, and a recording adds nothing. Don't do either for a changed label, help message, or value; the reviewer reads that in the diff. For a terminal command, paste the command and its output into this section; a screenshot of text shows nothing the text doesn't. For a refactor or a backend change, the test output above is the evidence and there is nothing to capture.
+Take a screenshot when the change is in how a page looks: where elements sit, their size or color, or what is on the page. Record a short video only when one frame can't show the change: an animation, or a flow that goes through several screens. Otherwise a screenshot of the result is enough, and a recording adds nothing. Don't do either for a changed label, help message, or value; the reviewer reads that in the diff. For a terminal command, paste the command and its output into this section; a screenshot of text shows nothing the text doesn't. For a refactor or a backend change, the test output above is the evidence and there is nothing to capture.
 
 Take screenshots and recordings once, when you write this description, not during the work, with the tools and commands in [capturing-evidence.md](references/capturing-evidence.md). That file also says where to save them (`.pr-evidence/<branch>/`, kept out of git) and how `gh pr create --attach` uploads them. Look at each file before you present it. Reference it in this section by its local path with alt text, as `![what it shows](.pr-evidence/<branch>/<file>)`. If a screenshot shows account details or other private data, don't reference it; say what it would have shown. If you have no tool to take screenshots with, say so here instead of skipping.
 

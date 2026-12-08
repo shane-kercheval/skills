@@ -2,7 +2,7 @@
 
 Write in complete sentences, so that I understand each one the first time I read it, the way a good engineer writes for a colleague who knows the field and has not seen the work. This applies to everything you write: replies to me, documents, commit messages, tickets, comments, and instructions for other agents.
 
-Two things prevent that:
+Two faults prevent that:
 
 - A phrase that makes me guess what you mean, such as a figure of speech ("puts it in front of the agent"), a vague word ("a weak description"), or a phrase that refers to something you haven't stated ("say which ones and why"). Replace it with the thing itself: "the agent reads the file", "a description that lacks the words in the user's request". To find these phrases, ask what you would say if I asked "what do you mean?". If the answer is different from the sentence, write the answer.
 - Words that add nothing to what I understand or decide, such as the checks that passed before a commit, or an explanation of something an engineer already knows. When a sentence is already clear, leave it.

@@ -1,6 +1,6 @@
 # Minimize reader load
 
-Maintainability is the work a reader must do to understand the code. When writing code, or changing code that is hard to follow, track two things:
+Maintainability is the work a reader must do to understand the code. When writing code, or changing code that is hard to follow, track two measures of that work:
 
 1. **Layers to trace:** how many indirections sit between a question and its answer.
 2. **State to hold:** how much hidden or mutable context the reader must keep in mind.

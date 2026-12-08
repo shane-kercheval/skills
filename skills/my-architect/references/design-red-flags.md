@@ -22,7 +22,7 @@ Re-exporting transport or wire types on a public interface is leakage. Parse ext
 
 ## Organized by execution order
 
-Modules split by when things run (load, validate, transform, save) instead of by the knowledge they own. Each stage then repeats the same representation and its rules.
+Modules split by when their code runs (load, validate, transform, save) instead of by the knowledge they own. Each stage then repeats the same representation and its rules.
 
 Group code by the domain knowledge it owns. Functions that run at different times can belong to one module when they protect the same decisions.
 

@@ -34,7 +34,7 @@ Level 4 is usually one small script that imports the same library version the ap
 2. **Find the fact it's safe because of.** Most changes that look risky are safe because of one or two facts, such as "this call only drops cache entries that are already expired, and does nothing else". Find those facts. If they hold, most of the risky cases are cleared at once. Spend your time here, not on a long list of maybes.
 3. **Look where a search stops.**
    - Read the source of any library the change calls, at the version the project pins, including local patches.
-   - Work out when things run: async ordering, callbacks, lifecycle hooks, teardown, retries.
+   - Work out when the code runs: async ordering, callbacks, lifecycle hooks, teardown, retries.
    - Follow the paths a symbol search misses: the JSON an API returns, a database column, a wire or file format, another service or language reading the same data, a feature flag, and code a few hops downstream.
 4. **Be honest about each risk.** Give it a realistic likelihood and a realistic cost. Keep the confirmed risks, and list the risks you checked and cleared separately. Cite a real `file:line` for every claim. A search that finds nothing is still an answer: say what you searched for. Never invent a caller or an API.
 5. **Prove the key fact.** Write a script or test that runs the real code, run it, and paste what happened. Put scratch scripts in a temporary directory outside the repo. Don't change product code, and don't add files to the repo unless the user asks.
