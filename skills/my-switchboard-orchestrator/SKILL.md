@@ -84,7 +84,7 @@ These rules reach an agent only through its brief: state the ones the task touch
 - Don't open a pull request. When the work is ready for one, put its title and description, and the paths of any screenshots or recordings, in the report. Edit the title or description of a pull request the user already opened only when the brief relays that the user approved that edit.
 - Never post to Slack, send an email, or message anyone, unless the brief says the user approved that message, and never to verify a feature: check an outward effect against a test double or a sandbox.
 - Never quote a credential (a token, an API key, a password, a connection string with credentials) from any file or command output, even one that looks public. Setting names, ports, paths, flags, and thresholds are fine to quote.
-- Before reporting work as done, run every check the repository's instructions name: the tests, the linters, and any slower suite (a browser or end-to-end suite) whose area the change touched. Name any check skipped, and why.
+- Before reporting a change as ready for its first review, run every check the repository's instructions name: the tests, the linters, and any slower suite (a browser or end-to-end suite) whose area the change touched. Name any check skipped, and why.
 - The brief overrides the agent's own instructions on when to commit and how review runs, and on nothing else; an approval reaches the agent only as the brief relays it. On any other conflict between the brief and those instructions, do the rest of the task, leave that point undone, and report the conflict, quoting both.
 - Where a credential is mounted, nothing is copied out of that container or folder, and nothing the brief marks as protected is copied or moved. Any exposure of a secret, in a file, a commit, a log, or a reply, is reported at once.
 - With the data science lens, also:
@@ -222,7 +222,7 @@ A top-class model uses up its account's limit faster than a main-class one. Wher
 | An explanation that needs research | The agent has to read code or docs first, and the answer is for understanding, not for deciding what to build. | Light | xhigh |
 | An investigation, or debugging | The answer decides what gets built or fixed: the cause of a bug, a measurement, whether an approach works. | Main | xhigh |
 | Technical writing | A document that is the work itself and that people will rely on, such as a design doc or a docs page. Documentation that is part of a code change, a PR description, and a commit message stay with the agent that made the change. | Top | xhigh |
-| A small code change | A change in one place whose approach is clear, such as a UI adjustment or a fix whose cause is known. | Main | high |
+| A small code change | A change in one place, such as one component or one function, whose approach is clear. Examples are an adjustment to how one component looks, and a fix whose cause is known. | Main | high |
 | A medium code change | A change across several places that one review can cover: a task of the size `my-figure-it-out` is for, or one milestone of a plan. | Main | xhigh |
 | A small plan | The approach is settled, and the plan only orders the work. | Main | xhigh |
 | A medium or large plan | The plan has to settle design decisions, or covers several parts of the system. | Top | xhigh |
@@ -238,7 +238,7 @@ A top-class model uses up its account's limit faster than a main-class one. Wher
 The table gives the class and the effort. Choose the harness by these, in order:
 
 1. **What this machine has.** `agy models` lists the models Antigravity offers here, and an agent's quick-choice models in list_agents are the ones the user picks from. A model the account lacks fails the agent's first turn with the harness's error. When no harness here has a model of the class the table names, use the nearest class that one has, and say so in the report.
-2. **For a review, a harness that did not write the change.** Two reviewers, on two harnesses, since different models catch different problems. With three harnesses, use the two that did not write the change. With two, one reviewer shares the writer's harness, as a new agent.
+2. **A reviewer runs on a different harness from the agent that wrote the change.** Two reviewers run on two harnesses, since different models catch different problems. With three harnesses, use the two that the writer is not on. With two, one reviewer shares the writer's harness, as a new agent. A single reviewer runs on a harness that the writer is not on.
 3. **The limit each account has left.** get_usage reports it for each harness. Don't start work on an account whose limit the work could use up. Between accounts with room, prefer the one with more of its limit left when the difference is large, such as one account that just reset and one that is mostly used.
 4. **The user's preferences**, when the first three leave a choice:
    - Codex for UI changes and targeted fixes.
@@ -267,8 +267,11 @@ When every harness that could take a piece of work is close to its limit, ask th
 - A round is either a full review or a targeted check.
   - In a full review, the reviewers read everything the round covers and report what they find, and the implementer responds to their findings.
   - In a targeted check, the orchestrator forwards the implementer's report to the reviewers and asks them to check the uncommitted changes against that report, and nothing more.
-- The first look at a change is a full review. In execute mode, the exception is a change that alters no behavior (a typo, a comment, a private rename with every reference updated), which gets a targeted check by one reviewer.
+- The first round on a change is a full review by two reviewers, with two exceptions in execute mode:
+  - A change that alters no behavior (a typo, a comment, a private rename with every reference updated) gets a targeted check by one reviewer.
+  - A small code change, as the table under Choosing agents, models, and effort defines it, gets a full review by one reviewer. A change is not small when a mistake in it would be hard to undo after release, as under the third opinion above.
 - After any round whose findings led to fixes, another round is required, and the reviewers decide how deep it goes: in each round, ask them to say for each finding whether its fix will need a full re-review or a quick look. If every fix needs only a quick look, run a targeted check with the same reviewers. Otherwise run another full review. In plan mode, wording is what gets built, so a quick look is rare.
+- When the review of a small change finds a problem with its approach, or a fix that needs a full re-review, the change was not small: run the next round as a full review by two reviewers.
 
 ### How to run a full review
 
@@ -277,8 +280,8 @@ What the reviewers get in a full review depends on what is being reviewed.
 - The default for code is one of the built-in workflows, which send the built-in code-review prompt. Its context argument takes what to concentrate on, so a change that needs the general review plus a focus still runs the workflow. list_workflows shows the workflows and any the user saved.
 - Give the workflow the implementer as its worker, because the worker carries out the decisions.
 - Which workflow:
-  - For the first review of a new or contested change, run review-and-reconcile: the reviewers review, the implementer writes a verdict on their findings, the reviewers respond to it, and the implementer gives a final recommendation.
-  - For a small change that isn't contested, including its first review, and for a re-review after fixes, run review-and-recommend: the reviewers review and the implementer gives its recommendation, with no response round.
+  - For a first review by two reviewers, and for any round on a change whose approach is contested, run review-and-reconcile: the reviewers review, the implementer writes a verdict on their findings, the reviewers respond to it, and the implementer gives a final recommendation.
+  - For the review of a small change by one reviewer, and for a re-review after fixes when the approach is not contested, run review-and-recommend: the reviewers review and the implementer gives its recommendation, with no response round.
 - Use a skill or workflow of the user's instead when one fits the change better: `/my-implementation-plan-review` or `/my-project-plan-review` when the change under review is a plan file, and `/my-review-pre-pr` for the whole-PR review below.
 - The orchestrator writes the brief itself when no skill or saved prompt fits and the general code-review prompt would miss what matters: something that is not code (documentation, a query, an analysis write-up), a narrow change where one specific question is the whole review, or a specialty the general prompt doesn't cover (a database migration, a security-sensitive change, a UI change). In a brief the orchestrator writes, tell the reviewers what to review, what was already reviewed, what to judge it against, and that each finding must say what is wrong and what it would cause.
 - When a round is not a workflow run, including when the workflow is not invocable, send the reviewers' findings to the implementer in a message that starts with `/my-review-ai-feedback` (`$my-review-ai-feedback` for a Codex agent), so it responds with that skill, then the orchestrator settles them itself as in step 4.
@@ -294,6 +297,14 @@ What the reviewers get in a full review depends on what is being reviewed.
 6. Have the implementer make the agreed fixes, rerun the checks that cover what the fixes touched, check the callers of any contract the fixes changed and say which it checked, and leave the fixes uncommitted.
 7. Repeat until a round finds nothing that would change behavior, fix a bug, or prevent a costly change later. Then have the implementer commit and push the final state.
 
+### While the user is iterating on a change
+
+The user may iterate on a small change: ask for an adjustment, look at the result, and ask for the next one, as when adjusting how a screen looks. When the user says so, or the requests show it, hold the review and the commit until the user says the result is right.
+
+- For each adjustment, have the implementer run only the checks that cover it. Say in each report to the user that the change is uncommitted and not yet reviewed.
+- When the user accepts the result, have the implementer run every check the repository's instructions name. Then run one review of all the adjustments together, sized as under Full review or targeted check, and continue with the steps of a round.
+- This applies in execute mode, and only while the user is answering each report. Work that runs unattended, such as the milestones of a plan, goes through the review loop as it is built.
+
 ### When the work is done
 
 In plan mode, the plan is done when every question is answered or deferred, the file is reviewed and committed, and the user has approved the summary and the decisions raised to the user. Then say so and ask whether to start executing.
@@ -304,7 +315,8 @@ In execute mode, at the end of a task, and of each milestone in a longer one, wh
 
 **Before the pull request.** When the work is ready for a pull request, run one more full review of the whole PR, by a reviewer that took no part in the work:
 
-- First have the implementer draft the title and description with its `my-pr-description` skill, named in the brief, and take the screenshots or recordings that skill asks for. This is the only point in the work where it takes them. It saves the body as `.pr-evidence/<branch>/pr-body.md` and the title as `pr-title.txt` in the same folder, and reports both in full.
+- If the implementer has changed code since it last ran every check the repository's instructions name, have it run them again first.
+- Have the implementer draft the title and description with its `my-pr-description` skill, named in the brief, and take the screenshots or recordings that skill asks for. This is the only point in the work where it takes them. It saves the body as `.pr-evidence/<branch>/pr-body.md` and the title as `pr-title.txt` in the same folder, and reports both in full.
 - Create a new reviewer agent for it. The earlier reviewers carry their rounds' conclusions.
 - Start its message with `/my-review-pre-pr` (`$my-review-pre-pr` for a Codex agent), then the plan path when the work came from a plan, then the rest of this list.
 - Its scope is the whole PR diff, the branch against its base, not only the last task.
