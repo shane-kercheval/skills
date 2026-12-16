@@ -69,7 +69,7 @@ The table is generated. To change a row, edit `metadata.short-description` or `m
 | `my-review-followup` | Manual | Handing a plan or change to another agent for a follow-up review. Drafts the brief: what to read, what is decided, what changed, and where to focus. | `/my-review-followup` |
 | `my-review-pre-pr` | Manual | Reviews the whole branch before a pull request. Checks integration, leftovers, naming, compatibility and gaps against the plan. | `/my-review-pre-pr plans/2026-11-03-done-column.md` |
 | `my-switchboard-orchestrator` | Manual | Directing Switchboard's coding agents from one session: briefs, review rounds, and reports, without writing code. Takes `plan`, `analysis`, or `data science` after its name. | `/my-switchboard-orchestrator plan` |
-| `my-teach` | Manual | Explains a change, subsystem or concept at the requested depth. Uses the code, its history and diagrams where they help. | `/my-teach the retry worker` |
+| `my-teach` | Manual | Understanding a change, subsystem, or concept, not just getting a summary of it. Builds the explanation and its diagrams up one piece at a time. | `/my-teach the retry worker` |
 | `my-why` | Manual | Finding the reason code is the way it is, from git history, PRs, tickets, and docs. Not for debugging a failure. | `/my-why is the retry limit 3 in the upload client?` |
 <!-- skills-table:end -->
 

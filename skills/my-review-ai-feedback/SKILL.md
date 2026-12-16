@@ -13,7 +13,7 @@ Evaluate reviews of an implementation plan, project plan or code change. Explain
 
 **The reviews.** If the user gave file paths, read the reviews from them. If they pasted or forwarded reviews, now or earlier in this session, use those. With none, ask.
 
-**Share the assessment before making changes.** For a review-only request, stop there. Edit only if the current task authorizes implementation and any decisions or approvals needed for that edit are settled. If an orchestrator requested recommendations, return them and wait for its decision.
+**Don't change anything yet.** Share this analysis before implementing anything.
 
 ## Separate correctness from scope
 
@@ -54,9 +54,24 @@ For several decisions, start with a table. Put decisions the engineer needs to m
 
 For one decision, omit the table. Give the same information in the finding. Use ACCEPT, REJECT, MODIFY or DISCUSS for the recommendation.
 
-Give each distinct issue one section. Start with the assessment and the consequence for the user or system. Cite the code or plan, the evidence and any disagreement about severity. Explain the recommendation and any choice the engineer faces, including what happens if the fix waits.
+Give each distinct issue one section, in this form:
 
-- For an accepted or modified finding, specify the files and functions or plan milestones that would change. Describe the tests or evidence of completion that would distinguish the correct behavior from the defect.
+```
+### [Descriptive topic name] | [Category] | [Owner: Engineer's call | Agent's call]
+
+**For the engineer:**
+- **What's wrong and why it matters:** in terms of system or user behavior, not code mechanics. Lead with the impact. Someone who knows the domain but not this codebase should finish this line understanding what breaks (or improves) and why it deserves their attention. Not "the dedupe check misses because ids are regenerated at parse time", but "reopening a project shows the user the same conversation twice; the fix de-duplicates so it doesn't."
+- **Honest assessment:** Confirmed, Refuted, or Couldn't check, with the evidence. Then your independent take: is the feedback actually right? Say so plainly, including when the reviewer is wrong, overreaching, or has misjudged severity. Name which reviewers raised it, if there are several.
+- **The decision:** if Agent's call, state the call in one line and move on. If Engineer's call, frame the tradeoff functionally: what's gained, what it costs, and, if it could be deferred, what shipping without it means for users or the system. Not "M2.6 vs M2.7" (unanswerable for the engineer) but "users keep hitting X until this is done" (answerable).
+- **Recommendation:** ACCEPT | REJECT | MODIFY | DISCUSS
+
+**Implementation detail** (the engineer may skip):
+- **Technical detail:** the precise mechanism: files, call sites, the actual defect or pattern. Keep the original review's specificity here. This is the implementation record and the place for full technical depth.
+- **Proposed change:** specifically what changes. Reference files and functions for code reviews, and plan sections and milestones for plan reviews.
+- **Testing:** which existing tests need updating, and which new tests meaningfully cover this (behavior, edge cases, error conditions, not implementation details). For a plan review, how the plan's evidence of done should change.
+- **Open questions** (if any): what genuinely needs clarifying before this can proceed.
+```
+
 - For a refuted claim, show what disproves it. A refutation needs no fix or test plan.
 - For a claim you couldn't check, name the missing evidence and any question that has to be answered before implementation.
 
