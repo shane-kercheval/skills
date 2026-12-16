@@ -176,13 +176,19 @@ def link_skill(skill: Skill, target: Target, sources: list[Path], dry_run: bool)
         if real(dest) == real(skill.path):
             return "ok"
         if not is_managed(dest, sources):
-            return f"SKIPPED: {dest} links to {dest.readlink()}. Reconcile it with {skill.path} before syncing."
+            return (
+                f"SKIPPED: {dest} links to {dest.readlink()}, which this repo does not manage. "
+                f"To use {skill.path}, remove the link and run sync again."
+            )
         if not dry_run:
             dest.unlink()
             dest.symlink_to(skill.path, target_is_directory=True)
         return "relinked"
     if dest.exists():
-        return f"SKIPPED: {dest} already exists. Reconcile it with {skill.path} before syncing."
+        return (
+            f"SKIPPED: {dest} already exists and is not a link. Move anything worth keeping into "
+            f"{skill.path}, delete {dest}, and run sync again."
+        )
     if not dry_run:
         target.root.mkdir(parents=True, exist_ok=True)
         dest.symlink_to(skill.path, target_is_directory=True)

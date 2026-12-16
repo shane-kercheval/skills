@@ -192,7 +192,10 @@ def file_state(file: GeneratedFile) -> str:
 
 def symlink_problem(path: Path) -> str:
     """Identify the link and its target even when the target is missing."""
-    return f"{path} is a symlink to {path.readlink()}. Leave both paths intact and resolve the link before syncing."
+    return (
+        f"{path} is a symlink to {path.readlink()}, and sync does not write through a link. Decide where "
+        "the contents should live, then replace the link with a regular file and run sync again."
+    )
 
 
 def backup(path: Path) -> Path:
