@@ -2,7 +2,7 @@
 
 Review the pull request without changing the code. There is no implementer, so skip the workflows that require one. Give the user a verdict, then draft and post the review only as authorized. Apply the startup, briefing and approval rules in the main skill.
 
-1. **Set up.** Create one project on a separate checkout of the PR's head commit, such as a detached worktree, so the user's working checkouts stay as they are. Fetch the base branch. Create two reviewers on different harnesses, using the agent selection procedure. A PR that changes no behavior gets one reviewer and no cross-check.
+1. **Set up.** Create one project on a separate checkout of the PR's head commit, such as a detached worktree, so the user's working checkouts stay as they are. Fetch the base branch. Create two reviewers on different harnesses, as [choosing agents, models, and effort](choosing-agents.md) describes. A PR that changes no behavior gets one reviewer and no cross-check.
 2. **Brief each reviewer identically.** Start with `/my-review-code` (`$my-review-code` for Codex).
    - Specify the diff from the base branch to the head commit with three dots because the branch may be behind its base.
    - Include the purpose from the PR description and your questions about consequences for users.

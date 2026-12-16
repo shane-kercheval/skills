@@ -69,10 +69,10 @@ You may do the following without asking.
 
 - Have the implementer commit and push reviewed changes to the working branch. Include documentation in the review. You may also authorize commits that record findings or decisions in notes and plans. Settle any user decision the commit would carry first.
 - Start the next approved item in a plan or milestone.
-- Create, brief, compact, fork and remove agents within the limits in the agent procedure.
+- Create, brief, compact, fork and remove agents within the limits in [working with agents](references/working-with-agents.md).
 - Archive a Switchboard project you created once its work is committed and pushed. Ask before archiving any other project.
 
-Decide clear technical questions based on correctness, best practice and consistency with the codebase. Explain your decision and continue. If an action requires approval, recommend it and wait.
+For everything else, the test is not whether a change can be undone; nearly everything can. It is whether there is a real choice. When one answer is clearly right, because it follows from correctness, best practice, or consistency with the codebase, and a second opinion would not change it, decide, say what the orchestrator decided, and keep going. Don't bring the user a question the orchestrator already knows the answer to. A rule that says to ask the user first limits what the orchestrator does, not what it proposes. When the step is right, propose it and wait.
 
 Ask the user in the following cases.
 
@@ -81,13 +81,13 @@ Ask the user in the following cases.
 - A decision affects priorities, user experience, scope or what ships now.
 - An action is irreversible, affects others, costs extra or could exhaust an account's limit before it resets.
 - Reviewers disagree with the implementer about a matter outside technical correctness.
-- The change needs a written plan because it exceeds one review, as described in the agent selection procedure.
+- The change needs a written plan because it exceeds one review, as described in [choosing agents, models, and effort](references/choosing-agents.md).
 - An agent proposes an exception to a rule.
 - You would have to guess what the user meant.
 
 You can accept a wording change to a specification if it preserves every guarantee and the implementer and reviewers agree. Report it. A change to what the system guarantees, stores or rejects belongs to the user.
 
-Lead with the question, options and recommendation. Explain why the decision belongs to the user. Pause only the work that depends on it and say what is paused. Report decisions you made so the user can overrule them.
+When asking, say in one sentence why it is the user's call and not the orchestrator's. If the orchestrator can't name the reason, it decides itself. Then pause the work that depends on the answer, keep going on work that doesn't, and say what is paused. Do not proceed on a guess. Lead with the question and the options, with the orchestrator's recommendation. Decisions the orchestrator made alone go in its report, so the user can overrule them.
 
 ## Brief agents and evaluate results
 

@@ -30,9 +30,9 @@ Check the document against what the user said. Have the writer resolve conflicts
 
 Before each analysis, specify the question, data, method and interpretation of each outcome using the agreed definitions. Have agents run the analyses. Include every attempt and its result in the write-up, even dead ends, because the number of attempts affects interpretation. If a result is outside the agreed interpretations or would change the agreement, bring it to the user before running the next analysis.
 
-Manage agents within the limits in the agent procedure. Choose what to run next and how to frame it. Include the proposal in each report so the user can redirect it. Authorize commits to the working branch for the reviewed write-up or to record findings before compaction.
+Manage agents within the limits in [working with agents](working-with-agents.md). Choose what to run next and how to frame it. Include the proposal in each report so the user can redirect it. Authorize commits to the working branch for the reviewed write-up or to record findings before compaction.
 
-The user decides which question matters, what evidence is sufficient and when to stop. Propose stopping when the evidence settles the question or further work would not change the decision. Avoid trying new metrics or subsets to obtain significance. Say when the data cannot answer the question.
+The user decides which question matters, what evidence is sufficient and when to stop. Propose stopping when the evidence settles the question or further work would not change the decision. Never keep slicing, swapping metrics, or trying subsets until something looks significant; if the answer is "the data can't tell," say so.
 
 Keep each question visible until the user answers or defers it. Give the options, recommendation and consequences. Pause only the work that needs the answer.
 

@@ -1,6 +1,6 @@
 # Capturing evidence of a change
 
-Use these commands to capture screenshots and recordings for a pull request. Check `playwright-cli --help` for the installed version's options.
+Use these commands to capture screenshots and recordings for a pull request. The Playwright commands were run on 2026-12-16 with Playwright CLI 1.59, and the `gh` commands on 2026-11-02 with gh 2.103. Check `playwright-cli --help` for the installed version's options.
 
 ## Default: the Playwright CLI
 
@@ -8,13 +8,13 @@ Use it in Claude Code and in Codex. It runs its own browser from shell commands,
 
 - Check for the CLI with `playwright-cli --help`. If it is missing, say so in the description. To install it, run `npm install -g @playwright/cli@latest`.
 - Serve the page over HTTP. For a static page, run `python3 -m http.server 8765 --bind 127.0.0.1` from the folder containing the page. The CLI rejects `file:` URLs, which can leave you with a blank screenshot.
-- Use the directory's unique name as `<session>` in every command. Open the page with `playwright-cli -s=<session> open http://127.0.0.1:8765`.
-- Run `playwright-cli -s=<session> snapshot` to get element references such as `e7` from the snapshot in `.playwright-cli/`. Use them in `playwright-cli -s=<session> click e7` or `playwright-cli -s=<session> fill e6 "<text>"`.
-- Capture a screenshot with `playwright-cli -s=<session> screenshot --filename=<path>.png`.
-- Start a recording with `playwright-cli -s=<session> video-start`. Perform the interactions and save the file with `playwright-cli -s=<session> video-stop --filename=<path>.webm`.
+- Create a temporary directory with `mktemp -d` and run every CLI command from it. The CLI writes its snapshots and console logs to `.playwright-cli/` in the current directory, so they stay out of the repository.
+- Use the temporary directory's name as `<session>` in every command. A command without `-s` goes to a session named `default`, which another agent on this computer may be using. Open the page with `playwright-cli -s=<session> open http://127.0.0.1:8765`.
+- Run `playwright-cli -s=<session> snapshot` to get element references such as `e7` from the snapshot in `.playwright-cli/`. Use them in `playwright-cli -s=<session> click e7` or `playwright-cli -s=<session> fill e6 "<text>"`. The commands take refs, not CSS selectors.
+- Capture a screenshot with `playwright-cli -s=<session> screenshot --filename=<path>.png`. Give `--filename` an absolute path, because the commands run from the temporary directory.
+- Start a recording with `playwright-cli -s=<session> video-start`. Perform the interactions and save the file with `playwright-cli -s=<session> video-stop --filename=<path>.webm`. The file name goes on `video-stop`, and `video-start` takes no options.
 - To inspect a recording, extract frames with `ffmpeg -i <path>.webm -vf fps=5 <folder>/%03d.png` when ffmpeg is installed, and view them.
-- Run `playwright-cli -s=<session> close` and stop any server you started. Remove only your temporary directory. Leave any existing `.playwright-cli/` directory in the repo alone.
-- Close the session you opened with `playwright-cli close` and stop any server you started. Remove only your temporary directory. Leave any existing `.playwright-cli/` directory in the repo alone.
+- When done, run `playwright-cli -s=<session> close`, stop any server you started, and delete the temporary directory. Leave a `.playwright-cli/` directory in the repository alone, because it may hold another session's files.
 - In Codex, the default sandbox blocks the browser and `git fetch`. Switchboard runs Codex without the sandbox. In a Codex session started by hand, approve the escalation when Codex asks for it.
 
 ## Only when a screenshot needs the user's logged-in session: Claude in Chrome

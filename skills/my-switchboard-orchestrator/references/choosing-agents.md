@@ -27,7 +27,7 @@ A top-class model uses up its account's limit faster than a main-class one. Wher
 | A small plan | The approach is settled, and the plan only orders the work. | Main | xhigh |
 | A medium or large plan | The plan has to settle design decisions, or covers several parts of the system. | Top | xhigh |
 | A review | Any round of the review loop, and the review before a pull request. | Main | xhigh |
-| A third opinion | One more reviewer, for the two cases in the review procedure. | Top | xhigh |
+| A third opinion | One more reviewer, for the two cases in [the review loop](review-rounds.md). | Top | xhigh |
 
 - When the orchestrator's own explanation has not worked for the user, get one from an agent on a harness other than the orchestrator's own.
 - Once an investigation has found the cause, choose the agent for the fix as for any other work: a fix in one place is a small code change, and a fix that needs design starts with a plan.
