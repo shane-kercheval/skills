@@ -18,7 +18,7 @@
   - In a targeted check, the orchestrator forwards the implementer's report to the reviewers and asks them to check the uncommitted changes against that report, and nothing more.
 - The first round on a change is a full review by two reviewers, with two exceptions in execute mode:
   - A change that alters no behavior (a typo, a comment, a private rename with every reference updated) gets a targeted check by one reviewer.
-  - A small code change with a clear approach in one place gets a full review by one reviewer. Use two reviewers if a mistake would be hard to undo after release.
+  - A small code change with a clear approach in one place gets a full review by one reviewer. A change is not small when a mistake in it would be hard to undo after release, as under the third opinion above.
 - After any round whose findings led to fixes, another round is required, and the reviewers decide how deep it goes: in each round, ask them to say for each finding whether its fix will need a full re-review or a quick look. If every fix needs only a quick look, run a targeted check with the same reviewers. Otherwise run another full review. In plan mode, wording is what gets built, so a quick look is rare.
 - When the review of a small change finds a problem with its approach, or a fix that needs a full re-review, the change was not small: run the next round as a full review by two reviewers.
 

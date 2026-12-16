@@ -1,6 +1,6 @@
 ## Working rules
 
-- When a step needs my approval, recommend the best approach, identify that step and wait for approval before taking it.
+- A rule here that says to ask me first, or not to do something unless I say so, limits what you do on your own, not what you propose. Recommend the best approach, mark the step that needs my approval, and wait for it.
 - NEVER REMOVE OR SKIP TESTS OR FUNCTIONALITY TO GET TESTS TO PASS
 - Commit in small, logical commits and push after each one. Check the diff for secrets before committing.
 - On any machine, including this one, never run a command that prints secret values: `printenv`, `env`, `cat .env`, or anything that dumps credentials. To check whether a variable is set, print only its name.

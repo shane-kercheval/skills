@@ -6,7 +6,7 @@ List the questions whose answers could change the plan in dependency order. Tell
 
 Manage agents within the limits in [working with agents](working-with-agents.md). Assign each question to an investigator. Authorize commits to the working branch for the reviewed plan or findings, or to record findings before compaction.
 
-Decide a question yourself when the evidence settles it. Record the answer in the plan and report it. The plan can set values such as a batch size when they affect only cost or speed within agreed limits. Record the value and reason. A setting that changes what a user receives or is promised needs the user's decision.
+The orchestrator decides a question itself when the evidence settles it. Record the answer in the plan and report it. The plan can set values such as a batch size when they affect only cost or speed within agreed limits. Record the value and reason. A setting that changes what a user receives or is promised needs the user's decision.
 
 Keep each question visible until the user answers or defers it. Give the options, recommendation and consequences. Pause only the work that needs the answer.
 

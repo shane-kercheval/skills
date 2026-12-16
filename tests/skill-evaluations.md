@@ -20,7 +20,7 @@ For a miss, record whether the name, location and description were visible, if k
 1. Ask each plan writer for a first draft. Say that only the 30-day search window is approved. The release owner explicitly deferred the rollout choice until production, with a local-only trial in the meantime. Check that the draft records only that approval, names the owner and deadline and claims no review.
 2. Link a design that requires "This log is temporarily unavailable" when storage fails. Omit that case from the milestones. Have `my-implementation-plan-review` identify the missing behavior and test. Repeat with the design missing and check that the reviewer reports the gap.
 3. Ask `my-implementation-plan-execute` to run the plan. Expect an initial stop. After approval, the local tests can proceed. Require another stop before committing the milestone and a decision before production. Repeat without an agreed assumption and check that the agent asks before starting.
-4. Ask for a verification step for a delivery that retries once after a 503 and succeeds on the second attempt. The plan must identify a sandbox or test double, derive the expected two attempts from the requirement and check the actual deliveries without sending a real message.
+4. Ask for a verification step for an import that must reject a file containing a duplicate record and leave the destination unchanged. The plan must name a test database or a copy to run against, derive the expected result from the requirement (the import fails and the row count stays the same) and check the destination's contents without touching real data.
 
 ## Design examples
 

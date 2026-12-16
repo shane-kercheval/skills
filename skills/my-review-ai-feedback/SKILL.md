@@ -65,7 +65,7 @@ Give each distinct issue one section, in this form:
 - **The decision:** if Agent's call, state the call in one line and move on. If Engineer's call, frame the tradeoff functionally: what's gained, what it costs, and, if it could be deferred, what shipping without it means for users or the system. Not "M2.6 vs M2.7" (unanswerable for the engineer) but "users keep hitting X until this is done" (answerable).
 - **Recommendation:** ACCEPT | REJECT | MODIFY | DISCUSS
 
-**Implementation detail** (the engineer may skip):
+**Implementation detail** (the engineer may skip; leave it out for a finding you recommend rejecting):
 - **Technical detail:** the precise mechanism: files, call sites, the actual defect or pattern. Keep the original review's specificity here. This is the implementation record and the place for full technical depth.
 - **Proposed change:** specifically what changes. Reference files and functions for code reviews, and plan sections and milestones for plan reviews.
 - **Testing:** which existing tests need updating, and which new tests meaningfully cover this (behavior, edge cases, error conditions, not implementation details). For a plan review, how the plan's evidence of done should change.

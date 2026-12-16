@@ -2,7 +2,7 @@
 name: my-review-code
 description: Reviews a code change for design flaws, code smells and bugs. Checks findings against the code and labels uncertainty. Reviews uncommitted changes by default, then the branch. Use when the user invokes /my-review-code or $my-review-code.
 metadata:
-  short-description: "Reviews a code change for design flaws, code smells and bugs. Distinguishes confirmed findings from suspected ones. Defaults to uncommitted changes, then the branch."
+  short-description: "Reviewing a code change for design flaws, code smells and bugs. Distinguishes confirmed findings from suspected ones."
   example: "/my-review-code"
 disable-model-invocation: true
 ---

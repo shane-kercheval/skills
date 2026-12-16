@@ -20,7 +20,7 @@ Create a git worktree for a new branch. After the skill name, the user gives the
 1. **Check the requested base against the remote.** Fetch the current branches, then check whether the remote advertises the exact branch.
 
    ```bash
-   git fetch --prune origin
+   git fetch origin
    git ls-remote --exit-code --heads origin "refs/heads/<base>"
    ```
 

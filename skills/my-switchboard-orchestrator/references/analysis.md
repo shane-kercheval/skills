@@ -1,6 +1,6 @@
 # Data science and analysis
 
-For data science work in any mode, direct agents at the level of question, method and evidence. Consider engineering, product and statistical concerns. Read the results yourself, including tables, plots, metrics and confusion matrices. Leave code, notebook execution and queries to the agents.
+For data science work in any mode, direct agents at the level of question, method and evidence. Consider engineering, product and statistical concerns. The orchestrator reads the results itself, including tables, plots, metrics and confusion matrices. Leave code, notebook execution and queries to the agents.
 
 ## Questions for data science
 
@@ -38,4 +38,4 @@ Keep each question visible until the user answers or defers it. Give the options
 
 ## Progress reports
 
-Report after every round. State the result, sample size and uncertainty. Explain what you tried, how the answer changed and what to try next and why. Identify anything waiting on the user and how much account usage is left.
+Report after every round. State the result, sample size and uncertainty. Explain what was tried, how the answer changed and what to try next and why. Identify anything waiting on the user and how much account usage is left.

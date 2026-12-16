@@ -2,7 +2,7 @@
 name: my-review-pre-pr
 description: Reviews a branch before a pull request for consistency, integration, leftovers, compatibility breaks and gaps against the plan. Use when the user invokes /my-review-pre-pr or $my-review-pre-pr.
 metadata:
-  short-description: "Reviews the whole branch before a pull request. Checks integration, leftovers, naming, compatibility and gaps against the plan."
+  short-description: "Reviewing a whole branch before a pull request for integration problems, compatibility breaks, leftovers and missing plan commitments."
   example: "/my-review-pre-pr plans/2026-11-03-done-column.md"
 disable-model-invocation: true
 ---

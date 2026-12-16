@@ -33,5 +33,5 @@
   2. Otherwise, cancel that one reply, so the message's other recipients carry on. If a reply the user started looks stuck, tell the user instead. Use stop_agent only when the user asks.
   3. Ask the agent where it stands and what it was doing.
   4. In a workflow run, cancelling one reply ends the run. Decide whether to run it again only after step 3, and check that the steps it already finished can safely repeat.
-- If a reply ends as cancelled and you didn't cancel it, check with the user before resending.
+- If a reply ends as cancelled and the orchestrator didn't cancel it, check with the user before resending.
 - When something needs the user at the Mac (a usage limit, a sign-in, a missing folder), report it and pause the work that needs it.
