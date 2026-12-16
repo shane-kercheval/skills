@@ -725,8 +725,7 @@ def manual_skills_section(target: Target, listed: list[ListedSkill]) -> str:
     instruction = (
         "The skills below load only when I type their name. When I "
         "ask for one by name, read `SKILL.md` in the skill's folder under "
-        f"`{display_path(target.root)}/` and follow it. An active skill may read linked references "
-        "in another skill without starting that workflow. When I ask what skills I have, or which would "
+        f"`{display_path(target.root)}/` and follow it. When I ask what skills I have, or which would "
         "fit a task, include both this list and the automatic skills available in this session."
     )
     lines = [f"- `{skill.name}`: {skill.summary}" for skill in listed]

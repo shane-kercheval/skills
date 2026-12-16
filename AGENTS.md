@@ -121,7 +121,7 @@ Test new skills after `make sync` in fresh sessions of both tools. For changes t
 
 `make sync` writes the same text into `~/.claude/CLAUDE.md` (Claude Code), `~/.codex/AGENTS.md` (Codex), and `~/.gemini/config/AGENTS.md` (Antigravity): `global/rules.md`, then `global/style.md` if it exists. Each tool loads its file in every session. Sync writes Antigravity's file only if `~/.gemini/config/` exists, so a machine without Antigravity gets no file for it. Checked on 2026-12-04 with Antigravity CLI 1.5.24: an agent started through Switchboard had the whole file in its context.
 
-The generated "Invoke-only skills" section tells the agent to read a named skill when the user asks for it. An active skill may read another skill's linked files. When the user asks which skills exist or fit a task, include the available automatic skills as well as this list. The section does not request unsolicited suggestions.
+The generated "Invoke-only skills" section tells the agent to read a named skill when the user asks for it. When the user asks which skills exist or fit a task, include the available automatic skills as well as this list. The section does not request unsolicited suggestions.
 
 `manual_skills_section` in `scripts/skills.py` lists invoke-only skills in each tool's folder, including links installed from other repos. It uses `metadata.short-description` or the first sentence of `description` when the field is missing. Antigravity uses Codex's list.
 

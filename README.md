@@ -176,7 +176,7 @@ When the orchestrator posts a pull request review for you, it signs the review w
 | See how existing global files differ from what sync writes | `make check-global` |
 | List all commands | `make` |
 
-Follow the [contribution rules](AGENTS.md#rules) after every edit. Skill links expose changes on disk immediately, but the generated tables and global files contain copies. Run `make readme` for changes to the skill list or table fields, and update the workflow examples separately. Run `make test` for scripts or hooks. Validate and sync every skill or global change, then check the affected [skill evaluation cases](tests/skill-evaluations.md) in fresh sessions.
+Follow the [contribution rules](AGENTS.md#rules) after every edit. Skill links expose changes on disk immediately, but the generated tables and global files contain copies. Run `make readme` for changes to the skill list or table fields, and update the workflow examples separately. Run `make test` for scripts or hooks. Validate and sync every skill or global change.
 
 ## Why skills are symlinks but global files are copies
 
