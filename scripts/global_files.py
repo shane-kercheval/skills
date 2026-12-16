@@ -193,8 +193,8 @@ def file_state(file: GeneratedFile) -> str:
 def symlink_problem(path: Path) -> str:
     """Identify the link and its target even when the target is missing."""
     return (
-        f"{path} is a symlink to {path.readlink()}, and sync does not write through a link. Decide where "
-        "the contents should live, then replace the link with a regular file and run sync again."
+        f"{path} is a symlink to {path.readlink()}, and this command does not change a file through a link. "
+        "Decide where the contents should live, replace the link with a regular file, and run the command again."
     )
 
 

@@ -186,8 +186,8 @@ def link_skill(skill: Skill, target: Target, sources: list[Path], dry_run: bool)
         return "relinked"
     if dest.exists():
         return (
-            f"SKIPPED: {dest} already exists and is not a link. Move anything worth keeping into "
-            f"{skill.path}, delete {dest}, and run sync again."
+            f"SKIPPED: {dest} already exists and is not a link. Move it out of {dest.parent} and run sync "
+            f"again. Compare the moved copy with {skill.path} before deleting either."
         )
     if not dry_run:
         target.root.mkdir(parents=True, exist_ok=True)
