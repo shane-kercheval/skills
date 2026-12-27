@@ -31,7 +31,7 @@ All three tools get the same rules and style and load them in every session. The
 In Claude Code and Codex, the hooks add two things the global text can't:
 
 - **The time on every message.** Neither tool tells the agent when a message was sent, so it can't tell that hours or days passed. The hook adds a line like "User message sent Mon 2026-09-28 21:40 PDT" to each of your messages, and the style tells the agent to re-introduce earlier context after a long gap.
-- **The style again after compaction.** When a long session is summarized to free space, the hook adds `global/style.md` back in with a note to follow it. For drift before that, invoke `my-unslop` with no text: it rereads the writing rules and rewrites its last reply.
+- **The style again after compaction.** When a long session is summarized to free space, the hook adds `global/style.md` back in with a note to follow it. For drift before that, invoke `my-unslop`: the agent rereads the writing rules and rewrites the messages it sent since your previous message.
 
 ## Skills
 
@@ -45,11 +45,11 @@ The table is generated. To change a row, edit `metadata.short-description` or `m
 | Skill | Mode | Use it when | Example |
 |---|---|---|---|
 | `my-blast-radius` | Automatic | A change looks small but isn't trusted. Finds what it could break outside its own diff, and proves the facts its safety depends on by running code. | "What could commit 04168bc break?" |
+| `my-edit-prose` | Automatic | Cleaning up, tightening or reviewing existing text against the writing rules. | "Clean up this paragraph: ..." |
 | `my-how` | Automatic | Understanding how code works before changing it, or deciding where new code should live. | "How does `make sync` decide whether to overwrite `CLAUDE.md`?" |
 | `my-pr-description` | Automatic | Writing a PR title and description: why the change exists, what it does, and how it was tested. | "Write a PR description for this branch." |
 | `my-tdd` | Automatic | Fixing a bug that has a cheap test path, or any change where a failing test should come first. | "Bug: `slugify('Hello, World!')` returns `hello,-world!`. Fix it." |
 | `my-technical-writing` | Automatic | Writing for readers who did not see the conversation, including documentation, plans, design docs, tickets, reviews and commit messages. | "Write a README section on how to run the tests." |
-| `my-unslop` | Automatic | Cleaning up or reviewing existing text against the writing rules, or redoing the agent's last reply when it broke them. | "Clean up this paragraph: ..." |
 | `my-alignment-doc` | Manual | Agreeing on the problem and the solution before a plan's milestones are written. Writes a short, exact proposal as the opening of the plan's file, or as its own file. | `/my-alignment-doc plans/2026-11-03-archive-build-logs.md` |
 | `my-architect` | Manual | The design of new code is still open: a module, API, or data model with several workable shapes. Proposes two or three designs as real types and signatures, recommends one, and stops. | `/my-architect a cache for the pricing API` |
 | `my-create-git-worktree` | Manual | Starting a branch in its own folder next to the repo, from the remote's latest base. | `/my-create-git-worktree ui-updates` |
@@ -71,6 +71,7 @@ The table is generated. To change a row, edit `metadata.short-description` or `m
 | `my-review-pre-pr` | Manual | Reviewing a whole branch before a pull request for integration problems, compatibility breaks, leftovers and missing plan commitments. | `/my-review-pre-pr plans/2026-11-03-done-column.md` |
 | `my-switchboard-orchestrator` | Manual | Directing Switchboard's coding agents from one session: briefs, review rounds, and reports, without writing code. Takes `plan`, `analysis`, or `data science` after its name. | `/my-switchboard-orchestrator plan` |
 | `my-teach` | Manual | Understanding a change, subsystem, or concept, not just getting a summary of it. Builds the explanation and its diagrams up one piece at a time. | `/my-teach the retry worker` |
+| `my-unslop` | Manual | The agent's latest messages are hard to follow or break the writing rules. Rewrites every message it sent since the user's previous message as one reply. | `/my-unslop` |
 | `my-why` | Manual | Finding the reason code is the way it is, from git history, PRs, tickets, and docs. Not for debugging a failure. | `/my-why is the retry limit 3 in the upload client?` |
 <!-- skills-table:end -->
 
@@ -115,7 +116,7 @@ If the approach is already clear from the discussion, skip step 2.
 
 **Working in unfamiliar code.** Ask how it works first. `my-how` answers a narrow question directly, and spreads a question about a whole subsystem across parallel explorers. Before changing something whose shape looks odd, run `/my-why` on it: it ends with what the history says to preserve, change, and avoid.
 
-**Writing.** The global writing rules cover replies and documents. Use `my-pr-description` for a pull request, `my-technical-writing` for documentation, plans and commit messages, and `my-unslop` to review or revise existing text. Invoke `my-unslop` with no arguments to rewrite the last reply. Use `/my-teach` for an explanation of a change or subsystem.
+**Writing.** The global writing rules cover replies and documents. Use `my-pr-description` for a pull request, `my-technical-writing` for documentation, plans and commit messages, and `my-edit-prose` to review or revise existing text. Invoke `my-unslop` to have the agent rewrite what it just wrote to you. Use `/my-teach` for an explanation of a change or subsystem.
 
 **Checking a change in the running app, not just the tests.** In Claude Code, `/verify` after the change. For a project with a multi-step setup, run `/run-skill-generator` in it once first. See [Built into Claude Code](#built-into-claude-code).
 
