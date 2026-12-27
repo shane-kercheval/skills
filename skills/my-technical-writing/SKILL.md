@@ -38,7 +38,7 @@ Follow the commit message rules in the global instructions. Explain what changed
 
 Match a ticket introduction or short summary to its subject.
 
-- For a shipped change, describe what the system now does, the problem it fixes and what a user will notice. Identify behavior that stayed the same when readers might expect it to change.
+- For a shipped change, describe what the system did before and what it does now, the problem the change fixes and what a user will notice. Identify behavior that stayed the same when readers might expect it to change.
 - For a proposal, describe the problem today, give a concrete instance and explain what would change. Identify decisions still open.
 - For an investigation, lead with the best-supported finding and its uncertainty. Say what evidence would settle an open question.
 
