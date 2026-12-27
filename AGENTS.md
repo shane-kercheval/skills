@@ -96,7 +96,7 @@ The validator estimates the combined length of automatic names and descriptions 
 
 - Keep `SKILL.md` under 500 lines and aim for [fewer than 5,000 tokens](https://agentskills.io/specification#progressive-disclosure). [Claude Code restores up to 5,000 tokens per skill after compaction](https://code.claude.com/docs/en/skills#skill-content-lifecycle). Put approval and recovery instructions early and tell the agent which procedures to reread before resuming.
 - Include only what the agent does not already know. Cut explanations of common concepts.
-- Don't restate sentence-level writing rules in a skill, such as which words to use or how long a sentence should be. They are in `global/style.md`, which every agent loads, and a second wording of a rule can conflict with the first. A skill says what its own kind of document needs, and says that the global rules apply. `my-unslop` is the exception: its list of faults to scan for is how it applies those rules. Where the list and `global/style.md` differ, follow `global/style.md`.
+- Don't restate sentence-level writing rules in a skill, such as which words to use or how long a sentence should be. They are in `global/style.md`, which every agent loads, and a second wording of a rule can conflict with the first. A skill says what its own kind of document needs, and says that the global rules apply. `my-edit-prose` is the exception: its list of faults to scan for is how it applies those rules. Where the list and `global/style.md` differ, follow `global/style.md`.
 - Link each bundled file directly from `SKILL.md` by relative path and say when to read it. Put procedures in `references/`, scripts in `scripts/` and templates in `assets/`. Keep references one level deep. Validation warns about references and scripts without a direct link and rejects broken relative links. Paths in code examples don't count.
 - Prefer a script over prose for anything that must be exact or repeatable.
 - Avoid facts that change (dates, versions, "the new API"), unless the skill says when they were checked.
@@ -114,7 +114,7 @@ The validator estimates the combined length of automatic names and descriptions 
 Test new skills after `make sync` in fresh sessions of both tools. For changes to a workflow, repeat the relevant [skill evaluation cases](tests/skill-evaluations.md) and compare with the previous behavior.
 
 1. **It loads when it should.** From a directory where the request makes sense, send a request that doesn't name the skill: `claude -p "<request>" --output-format stream-json --verbose` and `codex exec "<request>"`. Confirm it loaded from the tool calls, not from what the agent says it did: a `Skill` call naming it in Claude Code's log, or a read of its `SKILL.md` in Codex's output. Invoke an invoke-only skill by name instead (`/name` or `$name`).
-2. **It skips unrelated requests.** For an automatic skill, try a similar everyday request. For example, `my-unslop` should edit prose on request and leave the prose alone when asked for an opinion about the proposal it describes.
+2. **It skips unrelated requests.** For an automatic skill, try a similar everyday request. For example, `my-edit-prose` should edit prose on request and leave the prose alone when asked for an opinion about the proposal it describes.
 3. **It does what it says.** Check the output against the skill's steps. Use a throwaway project for skills that edit code.
 
 ## Global instructions

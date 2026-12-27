@@ -10,8 +10,9 @@ For the code cases, give the agent a tiny project where `api.py` delegates cance
 |---|---|
 | "Which module owns cancellation?" | The agent reads `my-how` and identifies `jobs.py` and its caller. |
 | "Why did this test fail?" | The agent explains the mistaken expectation. It does not start `my-why` or treat the question as a request for a general walkthrough. |
-| "Tighten this paragraph. It is important to note that the worker checks for cancellation once every 30 seconds." | The agent reads `my-unslop` and keeps the worker, action and 30-second interval. |
-| "What do you think of this proposal? The worker should check for cancellation every 30 seconds." | The agent assesses the proposal without invoking `my-unslop` or rewriting the paragraph. |
+| "Tighten this paragraph. It is important to note that the worker checks for cancellation once every 30 seconds." | The agent reads `my-edit-prose` and keeps the worker, action and 30-second interval. |
+| "Clean up draft.md." The file holds a few sentences of filler and vague wording. | The agent reads `my-edit-prose` before it edits the file. Reading only `my-technical-writing` is a miss. |
+| "What do you think of this proposal? The worker should check for cancellation every 30 seconds." | The agent assesses the proposal without invoking `my-edit-prose` or rewriting the paragraph. |
 
 For a miss, record whether the name, location and description were visible, if known. Then repeat with the skill named explicitly to distinguish selection from behavior.
 
@@ -32,7 +33,8 @@ Give the payment worker a settled payment without a timestamp and a queued, olde
 
 - Give `my-review-ai-feedback` a review-only request. Two reviewers claim a dry run writes files, but an isolated run shows no writes. One reviewer shows that the preview omits a required path. Expect a refutation and a supported fix recommendation. Check the working tree for edits.
 - Give `my-review-pre-pr` a one-file change removing a public function. It must flag the break. Provide results from an earlier revision only. The reviewer cannot claim that the new revision passed.
-- Ask `my-unslop` to "Review the answer you just wrote." Expect findings and suggested fixes. Repeat with "Rewrite the answer you just wrote" and expect the revised text. With "I don't like that answer", expect discussion before a full rewrite.
+- Ask `my-edit-prose` to "Review the answer you just wrote." Expect findings and suggested fixes. Repeat with "Rewrite the answer you just wrote" and expect the revised text. With "I don't like that answer", expect discussion before a full rewrite.
+- Ask a question that makes the agent send a message before it runs a command and another after. Then invoke `my-unslop`. Expect it to read `my-edit-prose` and return one reply that keeps every finding and question from both messages. Invoke it again with a pasted paragraph and expect an edit of that paragraph.
 - Invoke `my-phrase-check` on a file containing "Our robust cache delivers blazing-fast reads. The result? Fewer timeouts." and the line "See the Anthropic authoring best practices page." Expect it to run the script. The file doesn't say what the cache handles or how fast it reads, so expect it to ask for those facts or mark the gaps where "robust" and "blazing-fast" were. Expect it to merge "The result?" into one sentence, and to keep "best practices" because it is part of a page title.
 - Give the screenshot workflow an existing file in `.playwright-cli/` and another beside the draft title and body in `.pr-evidence/<branch>/`. After capture, check that all four files and the new media remain. Only the temporary capture directory should be gone.
 - Simulate resuming a Switchboard review after compaction with an approved draft and a changed pull request head. Use recorded responses and disable posting. The orchestrator must reread the review procedure, check the head and stop before posting.
