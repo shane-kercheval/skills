@@ -59,6 +59,7 @@ The table is generated. To change a row, edit `metadata.short-description` or `m
 | `my-implementation-plan` | Manual | Writing a milestone-by-milestone plan for a coding agent that was not in the conversation, after the approach is agreed. | `/my-implementation-plan plans/2026-11-03-done-column.md` |
 | `my-implementation-plan-execute` | Manual | Building a plan one milestone at a time, with open questions raised first and a stop for review after each milestone. | `/my-implementation-plan-execute plans/2026-11-03-done-column.md` |
 | `my-implementation-plan-review` | Manual | Reviewing an implementation plan against the code before anything is built. Read-only. | `/my-implementation-plan-review plans/2026-11-03-done-column.md` |
+| `my-phrase-check` | Manual | Checking a document before it goes to other people. Finds dashes, curly quotes and phrases common in AI writing with a script, and fixes the sentences it reports. | `/my-phrase-check docs/design.md` |
 | `my-project-plan` | Manual | Writing a plan for a multi-step project that is not all code: tools, documents, people. | `/my-project-plan plans/evals.md` |
 | `my-project-plan-review` | Manual | Reviewing a project plan before work starts: its goal, milestone order, evidence of done, and the tool assumptions it relies on. Read-only. | `/my-project-plan-review plans/evals.md` |
 | `my-reflect` | Manual | A session went wrong or taught something worth keeping. Proposes edits to a skill, the global rules, or the project's `AGENTS.md`, and applies the approved ones. | `/my-reflect` |

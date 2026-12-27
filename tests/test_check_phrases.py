@@ -1,4 +1,4 @@
-"""Tests for skills/my-unslop/scripts/check_phrases.py and the phrase list it reads."""
+"""Tests for skills/my-phrase-check/scripts/check_phrases.py and the phrase list it reads."""
 
 from __future__ import annotations
 
